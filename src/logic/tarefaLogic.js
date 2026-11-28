@@ -25,7 +25,7 @@ export async function criarTarefa(dados) {
 
   let id = 1;
 
-  for (let tarefa of tarefas) {
+  for (const tarefa of tarefas) {
     if (tarefa.id >= id) {
       id = tarefa.id + 1;
     }
