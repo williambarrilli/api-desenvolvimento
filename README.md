@@ -84,6 +84,19 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### Filtro por conclusão (atividade 2766)
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+curl "http://localhost:3000/tarefas?concluida=false"
+curl "http://localhost:3000/tarefas?concluida=abc"
+```
+
+`true` lista somente tarefas concluídas e `false` somente pendentes.
+Ambos retornam HTTP 200 e um array (vazio quando não há resultados).
+Outros valores retornam HTTP 400. Sem o parâmetro, todas as tarefas são listadas.
+O filtro é somente de leitura e retorna `concluida` como booleano.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
