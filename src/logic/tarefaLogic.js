@@ -51,3 +51,25 @@ export async function criarTarefa(dados) {
 
   return novaTarefa;
 }
+
+export async function buscarTarefa(id) {
+  id = Number(id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    const erro = new Error("ID inválido");
+    erro.status = 400;
+    throw erro;
+  }
+
+  const tarefas = await obterTarefa();
+
+  for (const tarefa of tarefas) {
+    if (tarefa.id === id) {
+      return tarefa;
+    }
+  }
+
+  const erro = new Error("Tarefa não encontrada");
+  erro.status = 404;
+  throw erro;
+}
