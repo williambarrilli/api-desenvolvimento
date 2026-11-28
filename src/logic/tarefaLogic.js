@@ -1,7 +1,13 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 export async function obterTarefa() {
-  return tarefaRepository.ler();
+  const tarefas = await tarefaRepository.ler();
+
+  if (Array.isArray(tarefas)) {
+    return tarefas;
+  }
+
+  return [tarefas];
 }
 
 export async function criarTarefa(dados) {
