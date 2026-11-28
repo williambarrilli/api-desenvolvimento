@@ -97,6 +97,16 @@ Ambos retornam HTTP 200 e um array (vazio quando não há resultados).
 Outros valores retornam HTTP 400. Sem o parâmetro, todas as tarefas são listadas.
 O filtro é somente de leitura e retorna `concluida` como booleano.
 
+## Atividade 2767 — Filtro por prioridade
+
+- `GET /tarefas?prioridade=baixa`
+- `GET /tarefas?prioridade=media`
+- `GET /tarefas?prioridade=alta`
+
+Valores válidos retornam HTTP 200 e um array; outros retornam HTTP 400.
+Também é possível combinar os filtros, por exemplo `GET /tarefas?concluida=false&prioridade=baixa`.
+As consultas são parametrizadas e não alteram os dados.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
