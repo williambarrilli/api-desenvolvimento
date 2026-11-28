@@ -3,3 +3,45 @@ import * as tarefaRepository from "../repositories/tarefaRepository.js";
 export async function obterTarefa() {
   return tarefaRepository.ler();
 }
+
+export async function criarTarefa(dados) {
+  if (!dados || typeof dados.titulo !== "string") {
+    const erro = new Error("O título é obrigatório");
+    erro.status = 400;
+    throw erro;
+  }
+
+  if (dados.titulo.trim() === "") {
+    const erro = new Error("O título não pode ser vazio");
+    erro.status = 400;
+    throw erro;
+  }
+
+  let tarefas = await tarefaRepository.ler();
+
+  if (!Array.isArray(tarefas)) {
+    tarefas = [tarefas];
+  }
+
+  let id = 1;
+
+  for (let tarefa of tarefas) {
+    if (tarefa.id >= id) {
+      id = tarefa.id + 1;
+    }
+  }
+
+  const novaTarefa = {
+    id: id,
+    titulo: dados.titulo.trim(),
+    descricao: dados.descricao || "",
+    prioridade: dados.prioridade || "media",
+    concluida: dados.concluida || false
+  };
+
+  tarefas.push(novaTarefa);
+
+  await tarefaRepository.salvar(tarefas);
+
+  return novaTarefa;
+}
