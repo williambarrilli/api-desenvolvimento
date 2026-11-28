@@ -1,10 +1,10 @@
 # API de desenvolvimento
 
 API em Express para os alunos praticarem desenvolvimento por User Stories.
-O projeto usa SQLite e mantém o fluxo em camadas:
+Nesta versão da US-2727, as tarefas são persistidas em JSON e o fluxo permanece em camadas:
 
 ```text
-server -> controller -> logic -> repository -> data/banco.db
+server -> controller -> logic -> repository -> data/tarefa.json
 ```
 
 ## Fluxo visual
@@ -15,11 +15,11 @@ flowchart LR
     servidor --> controller["Controller"]
     controller --> logic["Logic"]
     logic --> repository["Repository"]
-    repository <-->|"SQL"| banco[("data/banco.db")]
+    repository <-->|"JSON"| banco[("data/tarefa.json")]
 ```
 
 O controller traduz HTTP, a logic coordena o caso de uso e o repository
-executa os comandos SQL. Cada camada tem uma responsabilidade clara.
+lê e grava o arquivo JSON. Cada camada tem uma responsabilidade clara.
 
 ## Pré-requisito
 
@@ -54,23 +54,15 @@ npm run lint
 
 A API ficará disponível em `http://localhost:3000`.
 
-## Banco de dados
+## Persistência
 
-O arquivo `data/banco.sql` cria as tabelas e os dados iniciais. A conexão
-(`src/database/conexao.js`) executa esse script sempre que a API inicia.
-
-- `CREATE TABLE IF NOT EXISTS` não recria tabelas existentes.
-- `INSERT OR IGNORE` não duplica os dados iniciais.
-- `data/banco.db` é criado automaticamente e não deve ser versionado.
-
-Para voltar aos dados iniciais, pare a API, remova `data/banco.db` e inicie
-novamente.
+A atividade US-2727 exige `data/tarefa.json`. O repository de tarefas lê e grava esse arquivo. Os arquivos de SQLite foram mantidos para atividades posteriores.
 
 ## Endpoints de exemplo
 
 ### `GET /`
 
-Retorna a primeira tarefa do banco:
+Retorna a primeira tarefa:
 
 ```bash
 curl http://localhost:3000/
@@ -82,6 +74,14 @@ Lista as tarefas:
 
 ```bash
 curl http://localhost:3000/tarefas
+```
+
+### `POST /tarefas`
+
+Cria uma tarefa com `titulo` obrigatório e não vazio. Os campos `descricao`, `prioridade` e `concluida` são opcionais. Retorna HTTP 201 ao criar e HTTP 400 para entrada inválida.
+
+```bash
+curl -X POST http://localhost:3000/tarefas -H 'Content-Type: application/json' -d '{"titulo":"Estudar POO"}'
 ```
 
 ## Exemplo direto do repository
@@ -100,14 +100,13 @@ npm run exemplo
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
 - `src/models/tarefa.js`: modelo disponível para as próximas atividades.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
-- `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
+- `src/repositories/tarefaRepository.js`: executa o CRUD de tarefas em JSON.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
 - `data/banco.sql`: define tabelas e dados iniciais.
 
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
