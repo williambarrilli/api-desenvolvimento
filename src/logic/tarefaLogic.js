@@ -89,3 +89,9 @@ export function excluirTarefa(id) {
 
   return tarefaRepository.excluirTarefa(tarefa.id);
 }
+
+export function concluirTarefa(id) {
+  const tarefa = buscarTarefa(id);
+
+  return tarefaRepository.concluirTarefa(tarefa.id);
+}

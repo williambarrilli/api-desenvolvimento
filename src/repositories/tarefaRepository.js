@@ -71,3 +71,13 @@ export function excluirTarefa(id) {
 
   return tarefa;
 }
+
+export function concluirTarefa(id) {
+  db.prepare(`
+    UPDATE tarefas
+    SET concluida = ?
+    WHERE id = ?
+  `).run(1, id);
+
+  return buscarPorId(id);
+}
