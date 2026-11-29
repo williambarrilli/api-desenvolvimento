@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 export async function buscarUsuario(id) {
   id = Number(id);
@@ -65,4 +66,35 @@ export async function criarUsuario(dados) {
   await usuarioRepository.salvar(usuarios);
 
   return novoUsuario;
+}
+
+export async function excluirUsuario(id) {
+  const usuario = await buscarUsuario(id);
+  const usuarios = await usuarioRepository.ler();
+
+  let tarefas = await tarefaRepository.ler();
+
+  if (!Array.isArray(tarefas)) {
+    tarefas = [tarefas];
+  }
+
+  for (const tarefa of tarefas) {
+    if (tarefa.usuarioId === usuario.id) {
+      const erro = new Error("Usuário possui tarefas vinculadas");
+      erro.status = 409;
+      throw erro;
+    }
+  }
+
+  const usuariosRestantes = [];
+
+  for (const item of usuarios) {
+    if (item.id !== usuario.id) {
+      usuariosRestantes.push(item);
+    }
+  }
+
+  await usuarioRepository.salvar(usuariosRestantes);
+
+  return usuario;
 }
