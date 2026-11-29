@@ -78,11 +78,61 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Sem filtro, retorna todas as tarefas. Use `prioridade=baixa`,
+`prioridade=media` ou `prioridade=alta` para retornar somente as tarefas
+com a prioridade escolhida. Consultas válidas retornam HTTP 200 e um array
+(vazio quando não há resultados). Um valor inválido retorna HTTP 400.
 
 ```bash
 curl http://localhost:3000/tarefas
+curl "http://localhost:3000/tarefas?prioridade=alta"
 ```
+
+Use `busca` para pesquisar um trecho literal do título sem diferenciar
+maiúsculas de minúsculas. A busca pode ser combinada com a prioridade.
+Uma busca vazia lista as tarefas que passam pelo filtro de prioridade,
+se houver. Repetir o parâmetro `busca` retorna HTTP 400.
+
+```bash
+curl "http://localhost:3000/tarefas?busca=SQL"
+curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
+```
+
+### `GET /tarefas/resumo`
+
+Retorna HTTP 200 com a contagem de tarefas registradas no momento da consulta.
+
+```json
+{
+  "total": 3,
+  "concluidas": 1,
+  "pendentes": 2,
+  "porPrioridade": { "baixa": 1, "media": 1, "alta": 1 }
+}
+```
+
+Tarefas sem prioridade entram no total e na contagem por situação de conclusão.
+Quando o banco estiver vazio, todos os contadores retornam zero.
+
+### `POST /tarefas`
+
+Cria uma tarefa e retorna HTTP 201 com o registro criado. O campo `titulo`
+é obrigatório. Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+Se já existir um título igual após ignorar espaços nas extremidades e
+diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
+registro original. Dados inválidos retornam HTTP 400.
+
+### `GET /usuarios`
+
+Retorna HTTP 200 com todos os usuários cadastrados, ordenados pelo ID.
+Cada item contém apenas `id`, `nome` e `email`. Se não houver usuários,
+retorna um array vazio.
+
+### POST /usuarios
+
+Recebe um objeto JSON com os campos obrigatórios nome e email.
+Retorna HTTP 201 com id gerado pelo SQLite, nome e email.
+Dados inválidos ou um email já cadastrado retornam HTTP 400.
 
 ## Exemplo direto do repository
 
@@ -107,9 +157,7 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
-- Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
-- Criar filtros por conclusão, prioridade ou usuário.
+- Criar filtros por conclusão ou usuário.
