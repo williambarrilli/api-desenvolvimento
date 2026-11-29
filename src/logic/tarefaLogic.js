@@ -1,3 +1,4 @@
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
@@ -26,6 +27,14 @@ export function cadastrarTarefa(body) {
   if (typeof body.titulo !== "string" || !body.titulo.trim()) {
     throw new Error("O campo titulo é obrigatório");
   }
+  if (!Number.isSafeInteger(body.usuarioId) || body.usuarioId <= 0) {
+    throw new Error("O campo usuarioId deve ser um inteiro positivo");
+  }
+  if (!usuarioRepository.buscarPorId(body.usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
   const tituloNormalizado = body.titulo.trim().toLowerCase();
   if (tarefaRepository.buscarPorTituloNormalizado(tituloNormalizado)) {
     const erro = new Error("Já existe uma tarefa com esse título");
@@ -33,6 +42,7 @@ export function cadastrarTarefa(body) {
     throw erro;
   }
   const novaTarefa={
+    usuarioId:body.usuarioId,
     titulo:body.titulo,
     descricao:body.descricao,
     prioridade:body.prioridade,

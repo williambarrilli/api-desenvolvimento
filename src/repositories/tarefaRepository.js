@@ -79,8 +79,8 @@ export function criar(tarefa) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -88,6 +88,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
@@ -146,4 +147,10 @@ export function obterResumo() {
     pendentes: linha.pendentes,
     porPrioridade: { baixa: linha.baixa, media: linha.media, alta: linha.alta },
   };
+}
+
+// Lista somente as tarefas vinculadas ao usuário informado.
+export function listarPorUsuario(usuarioId) {
+  return db.prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id")
+    .all(usuarioId).map(mapearTarefa);
 }
