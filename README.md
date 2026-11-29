@@ -84,6 +84,47 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### Filtro por conclusão (atividade 2766)
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+curl "http://localhost:3000/tarefas?concluida=false"
+curl "http://localhost:3000/tarefas?concluida=abc"
+```
+
+`true` lista somente tarefas concluídas e `false` somente pendentes.
+Ambos retornam HTTP 200 e um array (vazio quando não há resultados).
+Outros valores retornam HTTP 400. Sem o parâmetro, todas as tarefas são listadas.
+O filtro é somente de leitura e retorna `concluida` como booleano.
+
+## Atividade 2767 — Filtro por prioridade
+
+- `GET /tarefas?prioridade=baixa`
+- `GET /tarefas?prioridade=media`
+- `GET /tarefas?prioridade=alta`
+
+Valores válidos retornam HTTP 200 e um array; outros retornam HTTP 400.
+Também é possível combinar os filtros, por exemplo `GET /tarefas?concluida=false&prioridade=baixa`.
+As consultas são parametrizadas e não alteram os dados.
+
+## Atividade 2768 — Pesquisa por título
+
+`GET /tarefas?busca=texto` pesquisa parcialmente no título, sem distinguir maiúsculas e minúsculas. Retorna HTTP 200 e um array, inclusive vazio quando não há correspondência. A busca é literal, parametrizada e pode ser combinada com conclusão e prioridade.
+
+## Atividade 2769 — Impedir tarefas duplicadas
+
+`POST /tarefas` retorna HTTP 201 para um título novo e HTTP 409 para um título já existente, ignorando maiúsculas, minúsculas e espaços nas extremidades. A tarefa original permanece intacta. A regra está na logic e a consulta parametrizada no repository.
+
+## Atividade 2770 — Consultar resumo das tarefas
+
+`GET /tarefas/resumo` retorna HTTP 200 com as contagens atuais do banco, sem alterar os dados. Exemplo com os registros iniciais:
+
+```json
+{"total":3,"concluidas":1,"pendentes":2,"porPrioridade":{"baixa":1,"media":1,"alta":1}}
+```
+
+A rota está registrada antes de eventuais rotas parametrizadas por ID. As contagens são calculadas no repository com SQL fixo e parâmetros. Em um banco sem tarefas, todas as contagens são zero.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -107,9 +148,38 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtros por conclusão, prioridade ou usuário.
+
+## Atividade 2771 — Criar usuário
+
+`POST /usuarios` recebe `nome` e `email` obrigatórios. Exemplo:
+
+```json
+{"nome":"Maria","email":"maria@email.com"}
+```
+
+Retorna HTTP 201 com `id` gerado pelo SQLite, `nome` e `email`.
+Dados inválidos retornam HTTP 400; e-mail já cadastrado retorna HTTP 409 (atividade 2774). A validação fica
+na logic e o SQL parametrizado no repository, utilizando a tabela `usuarios`.
+
+## Atividade 2772 — Listar usuários
+
+`GET /usuarios` retorna HTTP 200 e um array JSON com todos os usuários
+persistidos, contendo somente `id`, `nome` e `email`. Sem registros, retorna
+`[]`. A leitura usa uma consulta SQL fixa no repository, sem entrada externa
+ou montagem dinâmica de SQL.
+
+### Atividade 2773 — Buscar usuário por ID
+
+`GET /usuarios/:id` retorna HTTP 200 com `id`, `nome` e `email` para um usuário existente. IDs que não representam inteiros positivos seguros retornam HTTP 400; IDs válidos sem registro retornam HTTP 404. A consulta é somente leitura e utiliza SQL parametrizado no repository.
+
+## Atividade 2774 — Impedir e-mail de usuário duplicado
+
+`POST /usuarios` retorna HTTP 409 quando o e-mail já existe, ignorando espaços nas extremidades e diferenças entre maiúsculas e minúsculas. O usuário original permanece preservado. A regra fica na logic, com consulta SQL parametrizada no repository. E-mails novos continuam retornando HTTP 201.
+
+### Atividade 2775
+`POST /tarefas` exige `usuarioId` inteiro positivo. Ausente ou inválido: 400; usuário inexistente: 404; criação válida: 201 com `usuarioId`. Tarefas antigas são preservadas, com vínculo inicialmente nulo.
