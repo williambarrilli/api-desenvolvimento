@@ -143,4 +143,16 @@ export async function concluirTarefa(request, response) {
   }
 }
 
+export async function resumoTarefas(request, response) {
+  try {
+    const resumo = await tarefaLogic.resumoTarefas();
 
+    return response.status(200).json(resumo);
+  } catch (error) {
+    console.error(error.message);
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}

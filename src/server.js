@@ -28,6 +28,7 @@ app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
 app.get("/tarefas", tarefaController.obterTarefa);
+app.get("/tarefas/resumo", tarefaController.resumoTarefas);
 app.get("/tarefas/:id", tarefaController.buscarTarefa);
 app.post("/tarefas", tarefaController.criarTarefa);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);

@@ -162,3 +162,40 @@ export async function excluirTarefa(id) {
 export async function concluirTarefa(id) {
   return atualizarTarefa(id, { concluida: true });
 }
+
+export async function resumoTarefas() {
+  const tarefas = await obterTarefa();
+
+  const resumo = {
+    total: tarefas.length,
+    concluidas: 0,
+    pendentes: 0,
+    porPrioridade: {
+      baixa: 0,
+      media: 0,
+      alta: 0
+    }
+  };
+
+  for (const tarefa of tarefas) {
+    if (tarefa.concluida === true) {
+      resumo.concluidas++;
+    } else {
+      resumo.pendentes++;
+    }
+
+    if (tarefa.prioridade === "baixa") {
+      resumo.porPrioridade.baixa++;
+    }
+
+    if (tarefa.prioridade === "media") {
+      resumo.porPrioridade.media++;
+    }
+
+    if (tarefa.prioridade === "alta") {
+      resumo.porPrioridade.alta++;
+    }
+  }
+
+  return resumo;
+}
