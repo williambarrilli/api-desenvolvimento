@@ -73,3 +73,40 @@ export async function buscarTarefa(id) {
   erro.status = 404;
   throw erro;
 }
+
+export async function atualizarTarefa(id, dados) {
+  const tarefa = await buscarTarefa(id);
+  const tarefas = await obterTarefa();
+
+  if (dados.titulo !== undefined) {
+    if (typeof dados.titulo !== "string" || dados.titulo.trim() === "") {
+      const erro = new Error("Título inválido");
+      erro.status = 400;
+      throw erro;
+    }
+
+    tarefa.titulo = dados.titulo.trim();
+  }
+
+  if (dados.descricao !== undefined) {
+    tarefa.descricao = dados.descricao;
+  }
+
+  if (dados.prioridade !== undefined) {
+    tarefa.prioridade = dados.prioridade;
+  }
+
+  if (dados.concluida !== undefined) {
+    tarefa.concluida = dados.concluida;
+  }
+
+  for (let i = 0; i < tarefas.length; i++) {
+    if (tarefas[i].id === tarefa.id) {
+      tarefas[i] = tarefa;
+    }
+  }
+
+  await tarefaRepository.salvar(tarefas);
+
+  return tarefa;
+}
