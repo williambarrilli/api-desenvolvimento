@@ -233,3 +233,40 @@ export async function obterTarefasUsuario(id) {
 
   return tarefasUsuario;
 }
+
+export async function resumoTarefasUsuario(id) {
+  const tarefas = await obterTarefasUsuario(id);
+
+  const resumo = {
+    total: tarefas.length,
+    concluidas: 0,
+    pendentes: 0,
+    porPrioridade: {
+      baixa: 0,
+      media: 0,
+      alta: 0
+    }
+  };
+
+  for (const tarefa of tarefas) {
+    if (tarefa.concluida === true) {
+      resumo.concluidas++;
+    } else {
+      resumo.pendentes++;
+    }
+
+    if (tarefa.prioridade === "baixa") {
+      resumo.porPrioridade.baixa++;
+    }
+
+    if (tarefa.prioridade === "media") {
+      resumo.porPrioridade.media++;
+    }
+
+    if (tarefa.prioridade === "alta") {
+      resumo.porPrioridade.alta++;
+    }
+  }
+
+  return resumo;
+}

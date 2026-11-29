@@ -212,3 +212,21 @@ export async function transferirTarefa(request, response) {
     });
   }
 }
+
+export async function resumoTarefasUsuario(request, response) {
+  try {
+    const resumo = await tarefaLogic.resumoTarefasUsuario(request.params.id);
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    if (error.status === 400 || error.status === 404) {
+      return response.status(error.status).json({
+        mensagem: error.message
+      });
+    }
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor"
+    });
+  }
+}
