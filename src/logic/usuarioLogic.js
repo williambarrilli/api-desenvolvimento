@@ -21,3 +21,14 @@ export function cadastrarUsuario(body) {
 export function listarUsuarios() {
   return usuarioRepository.listar();
 }
+
+export function buscarUsuarioPorId(id) {
+  if (typeof id !== "string" || !/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+    throw erroValidacao("ID inválido");
+  }
+  const usuario = usuarioRepository.buscarPorId(Number(id));
+  if (!usuario) {
+    throw Object.assign(new Error("Usuário não encontrado"), { status: 404 });
+  }
+  return usuario;
+}

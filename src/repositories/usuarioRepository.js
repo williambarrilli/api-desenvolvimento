@@ -12,3 +12,7 @@ export function buscarPorEmail(email) {
 export function listar() {
   return db.prepare("SELECT id, nome, email FROM usuarios ORDER BY id").all();
 }
+
+export function buscarPorId(id) {
+  return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id);
+}

@@ -172,3 +172,7 @@ na logic e o SQL parametrizado no repository, utilizando a tabela `usuarios`.
 persistidos, contendo somente `id`, `nome` e `email`. Sem registros, retorna
 `[]`. A leitura usa uma consulta SQL fixa no repository, sem entrada externa
 ou montagem dinâmica de SQL.
+
+### Atividade 2773 — Buscar usuário por ID
+
+`GET /usuarios/:id` retorna HTTP 200 com `id`, `nome` e `email` para um usuário existente. IDs que não representam inteiros positivos seguros retornam HTTP 400; IDs válidos sem registro retornam HTTP 404. A consulta é somente leitura e utiliza SQL parametrizado no repository.
