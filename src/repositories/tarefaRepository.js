@@ -2,6 +2,11 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
+// O lower() nativo do SQLite só converte letras ASCII.
+db.function("minusculas", { deterministic: true }, (texto) =>
+  texto.toLowerCase(),
+);
+
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -13,9 +18,19 @@ function mapearTarefa(linha) {
   };
 }
 
-// Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+// Retorna as tarefas ordenadas pelo id, aplicando os filtros informados.
+export function listar(prioridade, busca) {
+  const tarefas = db.prepare(
+    `
+    SELECT * FROM tarefas
+    WHERE ($prioridade IS NULL OR prioridade = $prioridade)
+      AND ($busca IS NULL OR instr(minusculas(titulo), $busca) > 0)
+    ORDER BY id
+    `,
+  ).all({
+    $prioridade: prioridade ?? null,
+    $busca: busca?.toLowerCase() ?? null,
+  });
 
   return tarefas.map(mapearTarefa);
 }
