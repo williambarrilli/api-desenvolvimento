@@ -5,11 +5,6 @@ export function listar() {
 
   for (const tarefa of tarefas) {
     tarefa.concluida = Boolean(tarefa.concluida);
-
-    if (tarefa.usuarioID !== undefined) {
-      tarefa.usuarioId = tarefa.usuarioID;
-      delete tarefa.usuarioID;
-    }
   }
 
   return tarefas;
