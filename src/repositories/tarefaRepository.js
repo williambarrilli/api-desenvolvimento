@@ -7,6 +7,10 @@ db.function("minusculas", { deterministic: true }, (texto) =>
   texto.toLowerCase(),
 );
 
+db.function("remover_espacos_extremos", { deterministic: true }, (texto) =>
+  texto.trim(),
+);
+
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -44,23 +48,30 @@ export function buscarPorId(id) {
 }
 
 // Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
-export function criar(tarefa) {
+export function criar(tarefa, tituloNormalizado = null) {
   const resultado = db
     .prepare(
       `
       INSERT INTO tarefas
         (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+      SELECT ?, ?, ?, ?
+      WHERE $tituloNormalizado IS NULL OR NOT EXISTS (
+        SELECT 1 FROM tarefas
+        WHERE minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
+      )
     `,
     )
     .run(
+      { $tituloNormalizado: tituloNormalizado },
       tarefa.titulo,
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
     );
 
-  return buscarPorId(Number(resultado.lastInsertRowid));
+  return resultado.changes === 0
+    ? null
+    : buscarPorId(Number(resultado.lastInsertRowid));
 }
 
 // Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.

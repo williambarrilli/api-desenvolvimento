@@ -51,7 +51,11 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
+    if (error instanceof tarefaLogic.TarefaDuplicada) {
+      return response.status(409).json({ mensagem: error.message });
+    }
+
+    if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
       return response.status(400).json({ mensagem: error.message });
     }
 

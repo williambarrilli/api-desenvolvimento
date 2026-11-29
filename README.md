@@ -98,6 +98,14 @@ curl "http://localhost:3000/tarefas?busca=SQL"
 curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
 ```
 
+### `POST /tarefas`
+
+Cria uma tarefa e retorna HTTP 201 com o registro criado. O campo `titulo`
+é obrigatório. Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+Se já existir um título igual após ignorar espaços nas extremidades e
+diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
+registro original. Dados inválidos retornam HTTP 400.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -121,7 +129,6 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
