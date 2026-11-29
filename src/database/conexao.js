@@ -13,4 +13,9 @@ fs.mkdirSync(pastaDados, { recursive: true });
 const db = new DatabaseSync(caminhoBanco);
 db.exec(fs.readFileSync(caminhoScript, "utf-8"));
 
+// Migração de bancos criados pelas atividades anteriores, sem perder tarefas.
+if (!db.prepare("PRAGMA table_info(tarefas)").all().some(coluna => coluna.name === "usuarioId")) {
+  db.exec("ALTER TABLE tarefas ADD COLUMN usuarioId INTEGER REFERENCES usuarios(id)");
+}
+
 export default db;

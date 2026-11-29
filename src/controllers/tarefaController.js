@@ -17,7 +17,7 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const { concluida, prioridade, busca } = request.query;
+    const { concluida, prioridade, busca, usuarioId } = request.query;
 
     if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
       return response.status(400).json({
@@ -35,8 +35,12 @@ export async function listarTarefas(request, response) {
       return response.status(400).json({ mensagem: "O parâmetro busca deve ser um texto" });
     }
 
+    if (usuarioId !== undefined && (typeof usuarioId !== "string" || !/^\d+$/.test(usuarioId) || !Number.isSafeInteger(Number(usuarioId)) || Number(usuarioId) <= 0)) {
+      return response.status(400).json({ mensagem: "O parâmetro usuarioId deve ser um inteiro positivo" });
+    }
+
     const filtro = concluida === undefined ? undefined : concluida === "true";
-    const tarefas = await tarefaLogic.listarTarefas(filtro, prioridade, busca);
+    const tarefas = await tarefaLogic.listarTarefas(filtro, prioridade, busca, usuarioId === undefined ? undefined : Number(usuarioId));
 
     return response.status(200).json(tarefas);
   } catch (error) {
@@ -54,8 +58,8 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error.status === 409) {
-      return response.status(409).json({ mensagem: error.message });
+    if ([404, 409].includes(error.status)) {
+      return response.status(error.status).json({ mensagem: error.message });
     }
     if (error) {
       return response.status(400).json({ mensagem: error.message });
