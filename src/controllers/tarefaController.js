@@ -91,12 +91,10 @@ export async function atualizarTarefa(request, response) {
   try {
     const dados = request.body;
 
-    if (dados.concluida !== undefined) {
-      if (typeof dados.concluida !== "boolean") {
-        return response.status(400).json({
-          mensagem: "Conclusão deve ser true ou false",
-        });
-      }
+    if (dados.concluida !== undefined && typeof dados.concluida !== "boolean") {
+      return response.status(400).json({
+        mensagem: "Campo concluida inválido"
+      });
     }
 
     const tarefa = await tarefaLogic.atualizarTarefa(
@@ -108,12 +106,12 @@ export async function atualizarTarefa(request, response) {
   } catch (error) {
     if (error.status === 400 || error.status === 404) {
       return response.status(error.status).json({
-        mensagem: error.message,
+        mensagem: error.message
       });
     }
 
     return response.status(500).json({
-      mensagem: "Erro interno do servidor",
+      mensagem: "Erro interno do servidor"
     });
   }
 }

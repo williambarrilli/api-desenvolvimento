@@ -146,6 +146,12 @@ export async function atualizarTarefa(id, dados) {
     tarefa.concluida = dados.concluida;
   }
 
+  if (dados.usuarioId !== undefined) {
+    const usuario = await usuarioLogic.buscarUsuario(dados.usuarioId);
+
+    tarefa.usuarioId = usuario.id;
+  }
+
   for (let i = 0; i < tarefas.length; i++) {
     if (tarefas[i].id === tarefa.id) {
       tarefas[i] = tarefa;
