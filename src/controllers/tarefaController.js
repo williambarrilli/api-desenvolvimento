@@ -1,5 +1,6 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
 
+
 export async function obterTarefa(request, response) {
   try {
     const concluida = request.query.concluida;
@@ -46,7 +47,7 @@ export async function criarTarefa(request, response) {
 
     return response.status(201).json(tarefa);
   } catch (error) {
-    if (error.status === 400 || error.status === 409) {
+    if (error.status === 400 || error.status === 404 || error.status === 409) {
       return response.status(error.status).json({
         mensagem: error.message,
       });

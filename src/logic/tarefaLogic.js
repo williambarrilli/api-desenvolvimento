@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioLogic from "./usuarioLogic.js";
 
 export async function obterTarefa(concluida, prioridade, busca) {
   let tarefas = await tarefaRepository.ler();
@@ -61,6 +62,10 @@ export async function criarTarefa(dados) {
     }
   }
 
+  if (dados.usuarioId !== undefined) {
+    await usuarioLogic.buscarUsuario(dados.usuarioId);
+  }
+
   let id = 1;
 
   for (const tarefa of tarefas) {
@@ -76,6 +81,10 @@ export async function criarTarefa(dados) {
     prioridade: dados.prioridade || "media",
     concluida: dados.concluida || false
   };
+
+  if (dados.usuarioId !== undefined) {
+    novaTarefa.usuarioId = Number(dados.usuarioId);
+  }
 
   tarefas.push(novaTarefa);
 
