@@ -1,5 +1,14 @@
 import * as usuarioLogic from "../logic/usuarioLogic.js";
 
+export function listarUsuarios(request, response) {
+  try {
+    return response.status(200).json(usuarioLogic.listarUsuarios());
+  } catch {
+    console.error("Erro ao listar usuários.");
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export function cadastrarUsuario(request, response) {
   try {
     const usuario = usuarioLogic.cadastrarUsuario(request.body ?? {});

@@ -122,6 +122,12 @@ Se já existir um título igual após ignorar espaços nas extremidades e
 diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
 registro original. Dados inválidos retornam HTTP 400.
 
+### `GET /usuarios`
+
+Retorna HTTP 200 com todos os usuários cadastrados, ordenados pelo ID.
+Cada item contém apenas `id`, `nome` e `email`. Se não houver usuários,
+retorna um array vazio.
+
 ### POST /usuarios
 
 Recebe um objeto JSON com os campos obrigatórios nome e email.

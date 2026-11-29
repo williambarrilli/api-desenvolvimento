@@ -4,6 +4,10 @@ const formatoEmail = /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a
 
 export class DadosUsuarioInvalidos extends Error {}
 
+export function listarUsuarios() {
+  return usuarioRepository.listar();
+}
+
 export function cadastrarUsuario({ nome, email }) {
   if (typeof nome !== "string" || nome.trim() === "") {
     throw new DadosUsuarioInvalidos("O campo nome é obrigatório");
