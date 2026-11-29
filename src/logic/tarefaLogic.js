@@ -50,10 +50,15 @@ export async function criarTarefa(dados) {
     throw erro;
   }
 
-  let tarefas = await tarefaRepository.ler();
+  const tarefas = await obterTarefa();
+  const titulo = dados.titulo.trim().toLowerCase();
 
-  if (!Array.isArray(tarefas)) {
-    tarefas = [tarefas];
+  for (const tarefa of tarefas) {
+    if (tarefa.titulo.trim().toLowerCase() === titulo) {
+      const erro = new Error("Já existe uma tarefa com esse título");
+      erro.status = 400;
+      throw erro;
+    }
   }
 
   let id = 1;
