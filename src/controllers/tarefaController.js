@@ -17,7 +17,7 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const { prioridade } = request.query;
+    const { prioridade, busca } = request.query;
 
     if (
       prioridade !== undefined &&
@@ -28,7 +28,13 @@ export async function listarTarefas(request, response) {
       });
     }
 
-    const tarefas = await tarefaLogic.listarTarefas(prioridade);
+    if (busca !== undefined && typeof busca !== "string") {
+      return response.status(400).json({
+        mensagem: "Informe o parâmetro busca uma única vez",
+      });
+    }
+
+    const tarefas = await tarefaLogic.listarTarefas(prioridade, busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {

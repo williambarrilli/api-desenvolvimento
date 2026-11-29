@@ -88,6 +88,16 @@ curl http://localhost:3000/tarefas
 curl "http://localhost:3000/tarefas?prioridade=alta"
 ```
 
+Use `busca` para pesquisar um trecho literal do título sem diferenciar
+maiúsculas de minúsculas. A busca pode ser combinada com a prioridade.
+Uma busca vazia lista as tarefas que passam pelo filtro de prioridade,
+se houver. Repetir o parâmetro `busca` retorna HTTP 400.
+
+```bash
+curl "http://localhost:3000/tarefas?busca=SQL"
+curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
+```
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

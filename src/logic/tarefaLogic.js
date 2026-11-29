@@ -6,8 +6,8 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas(prioridade) {
-  return tarefaRepository.listar(prioridade);
+export function listarTarefas(prioridade, busca) {
+  return tarefaRepository.listar(prioridade, busca);
 }
 
 export function cadastrarTarefa(body) {
