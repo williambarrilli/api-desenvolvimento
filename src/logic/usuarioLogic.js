@@ -1,0 +1,26 @@
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
+
+const formatoEmail = /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+
+export class DadosUsuarioInvalidos extends Error {}
+
+export function cadastrarUsuario({ nome, email }) {
+  if (typeof nome !== "string" || nome.trim() === "") {
+    throw new DadosUsuarioInvalidos("O campo nome é obrigatório");
+  }
+
+  if (typeof email !== "string" || !formatoEmail.test(email.trim())) {
+    throw new DadosUsuarioInvalidos("Informe um email válido");
+  }
+
+  const usuario = usuarioRepository.criar({
+    nome: nome.trim(),
+    email: email.trim(),
+  });
+
+  if (usuario === null) {
+    throw new DadosUsuarioInvalidos("Email já cadastrado");
+  }
+
+  return usuario;
+}
