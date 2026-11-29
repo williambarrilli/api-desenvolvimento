@@ -6,8 +6,21 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+export function listarTarefas(concluida, prioridade, busca) {
+  if (busca !== undefined) {
+    return tarefaRepository.pesquisarPorTitulo(busca, concluida, prioridade);
+  }
+
+  if (prioridade !== undefined) {
+    if (concluida !== undefined) {
+      return tarefaRepository.listarPorConclusaoEPrioridade(concluida, prioridade);
+    }
+    return tarefaRepository.listarPorPrioridade(prioridade);
+  }
+
+  if (concluida === undefined) return tarefaRepository.listar();
+
+  return tarefaRepository.listarPorConclusao(concluida);
 }
 export function cadastrarTarefa(body) {
   const novaTarefa={
