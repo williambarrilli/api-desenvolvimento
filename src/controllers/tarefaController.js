@@ -52,9 +52,19 @@ export async function buscarTarefa(request, response) {
 
 export async function atualizarTarefa(request, response) {
   try {
+    const dados = request.body;
+
+    if (dados.concluida !== undefined) {
+      if (typeof dados.concluida !== "boolean") {
+        return response.status(400).json({
+          mensagem: "Conclusão deve ser true ou false",
+        });
+      }
+    }
+
     const tarefa = await tarefaLogic.atualizarTarefa(
       request.params.id,
-      request.body
+      dados
     );
 
     return response.status(200).json(tarefa);
