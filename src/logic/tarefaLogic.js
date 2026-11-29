@@ -51,6 +51,14 @@ export async function criarTarefa(dados) {
     throw erro;
   }
 
+  if (dados.usuarioId === undefined) {
+    const erro = new Error("O usuarioId é obrigatório");
+    erro.status = 400;
+    throw erro;
+  }
+
+  await usuarioLogic.buscarUsuario(dados.usuarioId);
+
   const tarefas = await obterTarefa();
   const titulo = dados.titulo.trim().toLowerCase();
 
@@ -60,10 +68,6 @@ export async function criarTarefa(dados) {
       erro.status = 409;
       throw erro;
     }
-  }
-
-  if (dados.usuarioId !== undefined) {
-    await usuarioLogic.buscarUsuario(dados.usuarioId);
   }
 
   let id = 1;
@@ -79,12 +83,9 @@ export async function criarTarefa(dados) {
     titulo: dados.titulo.trim(),
     descricao: dados.descricao || "",
     prioridade: dados.prioridade || "media",
-    concluida: dados.concluida || false
+    concluida: dados.concluida || false,
+    usuarioId: Number(dados.usuarioId)
   };
-
-  if (dados.usuarioId !== undefined) {
-    novaTarefa.usuarioId = Number(dados.usuarioId);
-  }
 
   tarefas.push(novaTarefa);
 
