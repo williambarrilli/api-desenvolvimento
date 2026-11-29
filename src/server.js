@@ -11,7 +11,7 @@ app.use((request, response, next) => {
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader(
     "Access-Control-Allow-Methods",
-    "GET,POST,OPTIONS",
+    "GET,POST,PATCH,OPTIONS",
   );
   response.setHeader(
     "Access-Control-Allow-Headers",
@@ -31,7 +31,10 @@ app.get("/", tarefaController.obterTarefa);
 app.get("/tarefas/resumo", tarefaController.obterResumo);
 app.get("/tarefas", tarefaController.listarTarefas);
 app.post("/tarefas", tarefaController.cadastrarTarefa);
+app.patch("/tarefas/:id/usuario", tarefaController.transferirUsuario);
 app.get("/usuarios", usuarioController.listarUsuarios);
+app.get("/usuarios/:id/tarefas", usuarioController.listarTarefasDoUsuario);
+app.get("/usuarios/:id", usuarioController.buscarUsuarioPorId);
 app.post("/usuarios", usuarioController.cadastrarUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
