@@ -4,6 +4,7 @@ export async function obterTarefa(request, response) {
   try {
     const concluida = request.query.concluida;
     const prioridade = request.query.prioridade;
+    const busca = request.query.busca;
 
     if (concluida !== undefined) {
       if (concluida !== "true" && concluida !== "false") {
@@ -21,7 +22,13 @@ export async function obterTarefa(request, response) {
       }
     }
 
-    const tarefas = await tarefaLogic.obterTarefa(concluida, prioridade);
+    if (busca !== undefined && typeof busca !== "string") {
+      return response.status(400).json({
+        mensagem: "Busca inválida",
+      });
+    }
+
+    const tarefas = await tarefaLogic.obterTarefa(concluida, prioridade, busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {

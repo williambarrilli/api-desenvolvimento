@@ -1,6 +1,6 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
-export async function obterTarefa(concluida, prioridade) {
+export async function obterTarefa(concluida, prioridade, busca) {
   let tarefas = await tarefaRepository.ler();
 
   if (!Array.isArray(tarefas)) {
@@ -20,6 +20,15 @@ export async function obterTarefa(concluida, prioridade) {
 
     if (prioridade !== undefined && tarefa.prioridade !== prioridade) {
       continue;
+    }
+
+    if (busca !== undefined) {
+      const titulo = tarefa.titulo.toLowerCase();
+      const texto = busca.toLowerCase().trim();
+
+      if (!titulo.includes(texto)) {
+        continue;
+      }
     }
 
     tarefasFiltradas.push(tarefa);
