@@ -238,6 +238,7 @@ export async function resumoTarefasUsuario(id) {
   const tarefas = await obterTarefasUsuario(id);
 
   const resumo = {
+    usuarioId: Number(id),
     total: tarefas.length,
     concluidas: 0,
     pendentes: 0,
