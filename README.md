@@ -122,6 +122,12 @@ Se já existir um título igual após ignorar espaços nas extremidades e
 diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
 registro original. Dados inválidos retornam HTTP 400.
 
+### POST /usuarios
+
+Recebe um objeto JSON com os campos obrigatórios nome e email.
+Retorna HTTP 201 com id gerado pelo SQLite, nome e email.
+Dados inválidos ou um email já cadastrado retornam HTTP 400.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -147,6 +153,5 @@ npm run exemplo
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
-- Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtros por conclusão ou usuário.
