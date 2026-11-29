@@ -1,7 +1,11 @@
 import db from "../database/conexao.js";
 
 export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas").all();
+  const tarefas = db.prepare(`
+    SELECT id, titulo, descricao, prioridade, concluida,
+           usuarioID AS usuarioId
+    FROM tarefas
+  `).all();
 
   for (const tarefa of tarefas) {
     tarefa.concluida = Boolean(tarefa.concluida);
@@ -29,6 +33,6 @@ export function cadastrarTarefa(tarefa) {
     descricao: tarefa.descricao,
     prioridade: tarefa.prioridade,
     concluida: tarefa.concluida,
-    usuarioID: tarefa.usuarioID
+    usuarioId: tarefa.usuarioID
   };
 }
