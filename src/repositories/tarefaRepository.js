@@ -20,6 +20,27 @@ export function listar() {
   return tarefas.map(mapearTarefa);
 }
 
+// Filtra por conclusão usando um parâmetro SQLite (0 ou 1).
+export function listarPorConclusao(concluida) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE concluida = ? ORDER BY id")
+    .all(concluida ? 1 : 0);
+
+  return tarefas.map(mapearTarefa);
+}
+
+// Filtra por prioridade sem interpolar valores no SQL.
+export function listarPorPrioridade(prioridade) {
+  return db.prepare("SELECT * FROM tarefas WHERE prioridade = ? ORDER BY id")
+    .all(prioridade).map(mapearTarefa);
+}
+
+// Permite combinar os dois filtros existentes.
+export function listarPorConclusaoEPrioridade(concluida, prioridade) {
+  return db.prepare("SELECT * FROM tarefas WHERE concluida = ? AND prioridade = ? ORDER BY id")
+    .all(concluida ? 1 : 0, prioridade).map(mapearTarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
