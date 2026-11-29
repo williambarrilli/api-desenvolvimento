@@ -183,3 +183,32 @@ export async function obterTarefasUsuario(request, response) {
     });
   }
 }
+
+export async function transferirTarefa(request, response) {
+  try {
+    const dados = request.body;
+
+    if (!dados || dados.usuarioId === undefined) {
+      return response.status(400).json({
+        mensagem: "O usuarioId é obrigatório"
+      });
+    }
+
+    const tarefa = await tarefaLogic.atualizarTarefa(
+      request.params.id,
+      { usuarioId: dados.usuarioId }
+    );
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 400 || error.status === 404) {
+      return response.status(error.status).json({
+        mensagem: error.message
+      });
+    }
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor"
+    });
+  }
+}
