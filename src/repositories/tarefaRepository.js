@@ -32,3 +32,15 @@ export function cadastrarTarefa(tarefa) {
     usuarioId: tarefa.usuarioID
   };
 }
+
+export function buscarPorId(id) {
+  const tarefa = db.prepare(`
+    SELECT * FROM tarefas WHERE id = ?
+  `).get(id);
+
+  if (tarefa) {
+    tarefa.concluida = Boolean(tarefa.concluida);
+  }
+
+  return tarefa;
+}

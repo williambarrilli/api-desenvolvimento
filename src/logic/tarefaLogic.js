@@ -16,3 +16,23 @@ export function cadastrarTarefa(titulo, descricao, prioridade, concluida, usuari
 
   return tarefaRepository.cadastrarTarefa(novaTarefa);
 }
+
+export function buscarTarefa(id) {
+  id = Number(id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    const erro = new Error("ID inválido");
+    erro.status = 400;
+    throw erro;
+  }
+
+  const tarefa = tarefaRepository.buscarPorId(id);
+
+  if (!tarefa) {
+    const erro = new Error("Tarefa não encontrada");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefa;
+}

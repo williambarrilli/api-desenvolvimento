@@ -41,3 +41,21 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export async function buscarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.buscarTarefa(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 400 || error.status === 404) {
+      return response.status(error.status).json({
+        mensagem: error.message
+      });
+    }
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor"
+    });
+  }
+}
