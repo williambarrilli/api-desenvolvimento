@@ -130,3 +130,29 @@ export async function excluirTarefa(id) {
 export async function concluirTarefa(id) {
   return atualizarTarefa(id, { concluida: true });
 }
+
+export async function obterTarefa(concluida) {
+  let tarefas = await tarefaRepository.ler();
+
+  if (!Array.isArray(tarefas)) {
+    tarefas = [tarefas];
+  }
+
+  if (concluida === undefined) {
+    return tarefas;
+  }
+
+  const tarefasFiltradas = [];
+
+  for (const tarefa of tarefas) {
+    if (concluida === "true" && tarefa.concluida === true) {
+      tarefasFiltradas.push(tarefa);
+    }
+
+    if (concluida === "false" && tarefa.concluida === false) {
+      tarefasFiltradas.push(tarefa);
+    }
+  }
+
+  return tarefasFiltradas;
+}
