@@ -83,3 +83,9 @@ export function atualizarTarefa(id, dados) {
 
   return tarefaRepository.atualizarTarefa(tarefa);
 }
+
+export function excluirTarefa(id) {
+  const tarefa = buscarTarefa(id);
+
+  return tarefaRepository.excluirTarefa(tarefa.id);
+}

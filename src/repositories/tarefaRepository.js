@@ -61,3 +61,13 @@ export function atualizarTarefa(tarefa) {
 
   return buscarPorId(tarefa.id);
 }
+
+export function excluirTarefa(id) {
+  const tarefa = buscarPorId(id);
+
+  db.prepare(`
+    DELETE FROM tarefas WHERE id = ?
+  `).run(id);
+
+  return tarefa;
+}
