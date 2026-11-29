@@ -78,10 +78,14 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Sem filtro, retorna todas as tarefas. Use `prioridade=baixa`,
+`prioridade=media` ou `prioridade=alta` para retornar somente as tarefas
+com a prioridade escolhida. Consultas válidas retornam HTTP 200 e um array
+(vazio quando não há resultados). Um valor inválido retorna HTTP 400.
 
 ```bash
 curl http://localhost:3000/tarefas
+curl "http://localhost:3000/tarefas?prioridade=alta"
 ```
 
 ## Exemplo direto do repository
@@ -112,4 +116,4 @@ npm run exemplo
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
-- Criar filtros por conclusão, prioridade ou usuário.
+- Criar filtros por conclusão ou usuário.
