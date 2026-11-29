@@ -4,11 +4,11 @@
     "titulo": "Aprender Express",
     "descricao": "Implementar a primeira tarefa da API",
     "prioridade": "media",
-    "concluida": false
+    "concluida": "nao"
   },
   {
     "id": 2,
-    "titulo": "Estudar POO",
+    "titulo": "Estudar JavaScript",
     "descricao": "",
     "prioridade": "alta",
     "concluida": false
