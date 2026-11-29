@@ -128,6 +128,12 @@ Retorna HTTP 200 com todos os usuários cadastrados, ordenados pelo ID.
 Cada item contém apenas `id`, `nome` e `email`. Se não houver usuários,
 retorna um array vazio.
 
+### `GET /usuarios/:id`
+
+Retorna HTTP 200 com `id`, `nome` e `email` do usuário. O ID deve ser um
+inteiro positivo dentro do intervalo seguro do JavaScript. IDs inválidos
+retornam HTTP 400. Um ID válido sem usuário correspondente retorna HTTP 404.
+
 ### POST /usuarios
 
 Recebe um objeto JSON com os campos obrigatórios nome e email.

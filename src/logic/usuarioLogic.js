@@ -8,6 +8,16 @@ export function listarUsuarios() {
   return usuarioRepository.listar();
 }
 
+export function buscarUsuarioPorId(id) {
+  const numeroId = Number(id);
+
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId < 1) {
+    throw new DadosUsuarioInvalidos("O ID deve ser um inteiro positivo válido");
+  }
+
+  return usuarioRepository.buscarPorId(numeroId);
+}
+
 export function cadastrarUsuario({ nome, email }) {
   if (typeof nome !== "string" || nome.trim() === "") {
     throw new DadosUsuarioInvalidos("O campo nome é obrigatório");

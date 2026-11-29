@@ -32,6 +32,7 @@ app.get("/tarefas", tarefaController.listarTarefas);
 app.get("/tarefas/resumo", tarefaController.resumirTarefas);
 app.post("/tarefas", tarefaController.cadastrarTarefa);
 app.get("/usuarios", usuarioController.listarUsuarios);
+app.get("/usuarios/:id", usuarioController.buscarUsuarioPorId);
 app.post("/usuarios", usuarioController.cadastrarUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
