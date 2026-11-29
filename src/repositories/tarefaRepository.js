@@ -2,8 +2,7 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
-// O SQLite guarda booleanos como 0 e 1.
-// A API devolve esses valores como false e true.
+
 function mapearTarefa(linha) {
   if (!linha) return null;
 
