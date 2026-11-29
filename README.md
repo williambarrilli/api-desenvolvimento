@@ -98,6 +98,22 @@ curl "http://localhost:3000/tarefas?busca=SQL"
 curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
 ```
 
+### `GET /tarefas/resumo`
+
+Retorna HTTP 200 com a contagem de tarefas registradas no momento da consulta.
+
+```json
+{
+  "total": 3,
+  "concluidas": 1,
+  "pendentes": 2,
+  "porPrioridade": { "baixa": 1, "media": 1, "alta": 1 }
+}
+```
+
+Tarefas sem prioridade entram no total e na contagem por situação de conclusão.
+Quando o banco estiver vazio, todos os contadores retornam zero.
+
 ### `POST /tarefas`
 
 Cria uma tarefa e retorna HTTP 201 com o registro criado. O campo `titulo`

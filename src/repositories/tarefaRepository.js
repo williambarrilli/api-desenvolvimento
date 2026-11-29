@@ -39,6 +39,23 @@ export function listar(prioridade, busca) {
   return tarefas.map(mapearTarefa);
 }
 
+export function resumir() {
+  const { total, concluidas, pendentes, baixa, media, alta } = db.prepare(
+    `
+    SELECT
+      COUNT(*) AS total,
+      COUNT(CASE WHEN concluida = ? THEN 1 END) AS concluidas,
+      COUNT(CASE WHEN concluida = ? THEN 1 END) AS pendentes,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS baixa,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS media,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS alta
+    FROM tarefas
+    `,
+  ).get(1, 0, "baixa", "media", "alta");
+
+  return { total, concluidas, pendentes, porPrioridade: { baixa, media, alta } };
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.

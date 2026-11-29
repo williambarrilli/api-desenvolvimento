@@ -10,6 +10,10 @@ export function listarTarefas(prioridade, busca) {
   return tarefaRepository.listar(prioridade, busca);
 }
 
+export function resumirTarefas() {
+  return tarefaRepository.resumir();
+}
+
 export class DadosTarefaInvalidos extends Error {}
 
 export class TarefaDuplicada extends Error {}

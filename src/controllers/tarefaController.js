@@ -45,6 +45,16 @@ export async function listarTarefas(request, response) {
     });
   }
 }
+export function resumirTarefas(request, response) {
+  try {
+    return response.status(200).json(tarefaLogic.resumirTarefas());
+  } catch (error) {
+    console.error(`Erro ao resumir tarefas: ${error.message}`);
+
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
