@@ -79,8 +79,8 @@ export function criar(tarefa) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -88,6 +88,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
@@ -147,3 +148,50 @@ export function obterResumo() {
     porPrioridade: { baixa: linha.baixa, media: linha.media, alta: linha.alta },
   };
 }
+
+// Lista somente as tarefas vinculadas ao usuário informado.
+export function listarPorUsuario(usuarioId) {
+  return db.prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id")
+    .all(usuarioId).map(mapearTarefa);
+}
+
+// Combina o vínculo com os filtros anteriores, usando SQL fixo e parâmetros.
+export function filtrarPorUsuario(usuarioId, concluida, prioridade, busca) {
+  const conclusao = concluida === undefined ? null : Number(concluida);
+  return db.prepare(`
+    SELECT * FROM tarefas
+    WHERE usuarioId = ?
+      AND (? IS NULL OR concluida = ?)
+      AND (? IS NULL OR prioridade = ?)
+      AND (? IS NULL OR instr(minusculas(titulo), minusculas(?)) > 0)
+    ORDER BY id
+  `).all(usuarioId, conclusao, conclusao, prioridade ?? null, prioridade ?? null,
+    busca ?? null, busca ?? "").map(mapearTarefa);
+}
+
+// Altera somente o vínculo, preservando todos os outros campos.
+export function transferirUsuario(id, usuarioId) {
+  db.prepare("UPDATE tarefas SET usuarioId = ? WHERE id = ?").run(usuarioId, id);
+  return buscarPorId(id);
+}
+
+export function obterResumoPorUsuario(usuarioId) {
+  const linha = db.prepare(`
+    SELECT COUNT(*) AS total,
+           COUNT(CASE WHEN concluida = ? THEN 1 END) AS concluidas,
+           COUNT(CASE WHEN concluida = ? THEN 1 END) AS pendentes,
+           COUNT(CASE WHEN prioridade = ? THEN 1 END) AS baixa,
+           COUNT(CASE WHEN prioridade = ? THEN 1 END) AS media,
+           COUNT(CASE WHEN prioridade = ? THEN 1 END) AS alta
+    FROM tarefas
+    WHERE usuarioId = ?
+  `).get(1, 0, "baixa", "media", "alta", usuarioId);
+
+  return {
+    total: linha.total,
+    concluidas: linha.concluidas,
+    pendentes: linha.pendentes,
+    porPrioridade: { baixa: linha.baixa, media: linha.media, alta: linha.alta },
+  };
+}
+
