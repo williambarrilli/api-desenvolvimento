@@ -6,3 +6,4 @@ export class Tarefa {
     this.concluida = concluida || false;
     this.usuarioID = usuarioID || null;
   }
+}

@@ -27,23 +27,13 @@ app.use((request, response, next) => {
 
 app.use(express.json());
 
-app.get("/", tarefaController.obterTarefa);
-app.get("/tarefas", tarefaController.obterTarefa);
-app.get("/tarefas/resumo", tarefaController.resumoTarefas);
-app.get("/tarefas/:id", tarefaController.buscarTarefa);
-app.post("/tarefas", tarefaController.criarTarefa);
-app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
-app.delete("/tarefas/:id", tarefaController.excluirTarefa);
-app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
-app.get("/usuarios/:id", usuarioController.buscarUsuario);
-app.post("/usuarios", usuarioController.criarUsuario);
-app.get("/usuarios/:id/tarefas", tarefaController.obterTarefasUsuario);
-app.patch("/tarefas/:id/usuario", tarefaController.transferirTarefa);
-app.delete("/usuarios/:id", usuarioController.excluirUsuario);
-app.get("/usuarios/:id/resumo", tarefaController.resumoTarefasUsuario);
-app.get("/", tarefaController.obterTarefa);
+app.get("/", tarefaController.listarTarefas);
 app.get("/tarefas", tarefaController.listarTarefas);
 app.post("/tarefas", tarefaController.cadastrarTarefa);
+
+app.get("/usuarios/:id", usuarioController.buscarUsuario);
+app.post("/usuarios", usuarioController.criarUsuario);
+app.delete("/usuarios/:id", usuarioController.excluirUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {
