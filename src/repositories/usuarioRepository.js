@@ -6,9 +6,13 @@ export function criar(nome, email) {
 }
 
 export function buscarPorEmail(email) {
-  return db.prepare("SELECT id FROM usuarios WHERE email = ?").get(email);
+  return db.prepare("SELECT id FROM usuarios WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))").get(email);
 }
 
 export function listar() {
   return db.prepare("SELECT id, nome, email FROM usuarios ORDER BY id").all();
+}
+
+export function buscarPorId(id) {
+  return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id);
 }

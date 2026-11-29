@@ -163,7 +163,7 @@ npm run exemplo
 ```
 
 Retorna HTTP 201 com `id` gerado pelo SQLite, `nome` e `email`.
-Dados inválidos ou e-mail já cadastrado retornam HTTP 400. A validação fica
+Dados inválidos retornam HTTP 400; e-mail já cadastrado retorna HTTP 409 (atividade 2774). A validação fica
 na logic e o SQL parametrizado no repository, utilizando a tabela `usuarios`.
 
 ## Atividade 2772 — Listar usuários
@@ -172,3 +172,14 @@ na logic e o SQL parametrizado no repository, utilizando a tabela `usuarios`.
 persistidos, contendo somente `id`, `nome` e `email`. Sem registros, retorna
 `[]`. A leitura usa uma consulta SQL fixa no repository, sem entrada externa
 ou montagem dinâmica de SQL.
+
+### Atividade 2773 — Buscar usuário por ID
+
+`GET /usuarios/:id` retorna HTTP 200 com `id`, `nome` e `email` para um usuário existente. IDs que não representam inteiros positivos seguros retornam HTTP 400; IDs válidos sem registro retornam HTTP 404. A consulta é somente leitura e utiliza SQL parametrizado no repository.
+
+## Atividade 2774 — Impedir e-mail de usuário duplicado
+
+`POST /usuarios` retorna HTTP 409 quando o e-mail já existe, ignorando espaços nas extremidades e diferenças entre maiúsculas e minúsculas. O usuário original permanece preservado. A regra fica na logic, com consulta SQL parametrizada no repository. E-mails novos continuam retornando HTTP 201.
+
+### Atividade 2775
+`POST /tarefas` exige `usuarioId` inteiro positivo. Ausente ou inválido: 400; usuário inexistente: 404; criação válida: 201 com `usuarioId`. Tarefas antigas são preservadas, com vínculo inicialmente nulo.
