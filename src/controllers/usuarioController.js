@@ -33,6 +33,10 @@ export function cadastrarUsuario(request, response) {
     const usuario = usuarioLogic.cadastrarUsuario(request.body ?? {});
     return response.status(201).json(usuario);
   } catch (error) {
+    if (error instanceof usuarioLogic.EmailDuplicado) {
+      return response.status(409).json({ mensagem: error.message });
+    }
+
     if (error instanceof usuarioLogic.DadosUsuarioInvalidos) {
       return response.status(400).json({ mensagem: error.message });
     }

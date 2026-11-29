@@ -138,7 +138,9 @@ retornam HTTP 400. Um ID válido sem usuário correspondente retorna HTTP 404.
 
 Recebe um objeto JSON com os campos obrigatórios nome e email.
 Retorna HTTP 201 com id gerado pelo SQLite, nome e email.
-Dados inválidos ou um email já cadastrado retornam HTTP 400.
+Dados inválidos retornam HTTP 400. Um email já cadastrado retorna HTTP 409.
+A comparação ignora espaços nas extremidades e diferenças entre maiúsculas
+e minúsculas. O cadastro original é preservado.
 
 ## Exemplo direto do repository
 

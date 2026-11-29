@@ -4,6 +4,8 @@ const formatoEmail = /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a
 
 export class DadosUsuarioInvalidos extends Error {}
 
+export class EmailDuplicado extends Error {}
+
 export function listarUsuarios() {
   return usuarioRepository.listar();
 }
@@ -27,13 +29,14 @@ export function cadastrarUsuario({ nome, email }) {
     throw new DadosUsuarioInvalidos("Informe um email válido");
   }
 
-  const usuario = usuarioRepository.criar({
-    nome: nome.trim(),
-    email: email.trim(),
-  });
+  const emailSemEspacos = email.trim();
+  const usuario = usuarioRepository.criar(
+    { nome: nome.trim(), email: emailSemEspacos },
+    emailSemEspacos.toLowerCase(),
+  );
 
   if (usuario === null) {
-    throw new DadosUsuarioInvalidos("Email já cadastrado");
+    throw new EmailDuplicado("Email já cadastrado");
   }
 
   return usuario;
