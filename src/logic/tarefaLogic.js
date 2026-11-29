@@ -110,3 +110,19 @@ export async function atualizarTarefa(id, dados) {
 
   return tarefa;
 }
+
+export async function excluirTarefa(id) {
+  const tarefa = await buscarTarefa(id);
+  const tarefas = await obterTarefa();
+  const tarefasRestantes = [];
+
+  for (const item of tarefas) {
+    if (item.id !== tarefa.id) {
+      tarefasRestantes.push(item);
+    }
+  }
+
+  await tarefaRepository.salvar(tarefasRestantes);
+
+  return tarefa;
+}
