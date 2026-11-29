@@ -44,3 +44,20 @@ export function buscarPorId(id) {
 
   return tarefa;
 }
+
+export function atualizarTarefa(tarefa) {
+  db.prepare(`
+    UPDATE tarefas
+    SET titulo = ?, descricao = ?,
+        prioridade = ?, concluida = ?
+    WHERE id = ?
+  `).run(
+    tarefa.titulo,
+    tarefa.descricao,
+    tarefa.prioridade,
+    Number(tarefa.concluida),
+    tarefa.id
+  );
+
+  return buscarPorId(tarefa.id);
+}

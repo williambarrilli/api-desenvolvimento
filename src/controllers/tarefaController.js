@@ -59,3 +59,24 @@ export async function buscarTarefa(request, response) {
     });
   }
 }
+
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.atualizarTarefa(
+      request.params.id,
+      request.body
+    );
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 400 || error.status === 404) {
+      return response.status(error.status).json({
+        mensagem: error.message
+      });
+    }
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor"
+    });
+  }
+}

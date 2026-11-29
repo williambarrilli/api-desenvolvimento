@@ -36,3 +36,50 @@ export function buscarTarefa(id) {
 
   return tarefa;
 }
+
+export function atualizarTarefa(id, dados) {
+  const tarefa = buscarTarefa(id);
+
+  if (dados.titulo !== undefined) {
+    if (typeof dados.titulo !== "string" ||
+        dados.titulo.trim() === "") {
+      const erro = new Error("Título inválido");
+      erro.status = 400;
+      throw erro;
+    }
+
+    tarefa.titulo = dados.titulo.trim();
+  }
+
+  if (dados.descricao !== undefined) {
+    if (typeof dados.descricao !== "string") {
+      const erro = new Error("Descrição inválida");
+      erro.status = 400;
+      throw erro;
+    }
+
+    tarefa.descricao = dados.descricao;
+  }
+
+  if (dados.prioridade !== undefined) {
+    if (!["baixa", "media", "alta"].includes(dados.prioridade)) {
+      const erro = new Error("Prioridade inválida");
+      erro.status = 400;
+      throw erro;
+    }
+
+    tarefa.prioridade = dados.prioridade;
+  }
+
+  if (dados.concluida !== undefined) {
+    if (typeof dados.concluida !== "boolean") {
+      const erro = new Error("Conclusão inválida");
+      erro.status = 400;
+      throw erro;
+    }
+
+    tarefa.concluida = dados.concluida;
+  }
+
+  return tarefaRepository.atualizarTarefa(tarefa);
+}
