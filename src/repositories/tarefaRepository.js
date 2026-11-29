@@ -2,7 +2,8 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
-
+// O SQLite guarda booleanos como 0 e 1.
+// A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
   if (!linha) return null;
 
@@ -15,6 +16,15 @@ function mapearTarefa(linha) {
 // Retorna todas as tarefas ordenadas pelo id.
 export function listar() {
   const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+
+  return tarefas.map(mapearTarefa);
+}
+
+// Filtra por conclusão usando um parâmetro SQLite (0 ou 1).
+export function listarPorConclusao(concluida) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE concluida = ? ORDER BY id")
+    .all(concluida ? 1 : 0);
 
   return tarefas.map(mapearTarefa);
 }
