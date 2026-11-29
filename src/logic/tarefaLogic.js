@@ -56,7 +56,7 @@ export async function criarTarefa(dados) {
   for (const tarefa of tarefas) {
     if (tarefa.titulo.trim().toLowerCase() === titulo) {
       const erro = new Error("Já existe uma tarefa com esse título");
-      erro.status = 400;
+      erro.status = 409;
       throw erro;
     }
   }

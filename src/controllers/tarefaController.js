@@ -46,8 +46,8 @@ export async function criarTarefa(request, response) {
 
     return response.status(201).json(tarefa);
   } catch (error) {
-    if (error.status === 400) {
-      return response.status(400).json({
+    if (error.status === 400 || error.status === 409) {
+      return response.status(error.status).json({
         mensagem: error.message,
       });
     }
