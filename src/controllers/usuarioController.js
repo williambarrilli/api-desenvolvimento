@@ -17,3 +17,21 @@ export async function buscarUsuario(request, response) {
     });
   }
 }
+
+export async function criarUsuario(request, response) {
+  try {
+    const usuario = await usuarioLogic.criarUsuario(request.body);
+
+    return response.status(201).json(usuario);
+  } catch (error) {
+    if (error.status === 400 || error.status === 409) {
+      return response.status(error.status).json({
+        mensagem: error.message,
+      });
+    }
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
