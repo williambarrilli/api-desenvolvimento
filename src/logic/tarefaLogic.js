@@ -1,15 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
-export async function obterTarefa() {
-  const tarefas = await tarefaRepository.ler();
-
-  if (Array.isArray(tarefas)) {
-    return tarefas;
-  }
-
-  return [tarefas];
-}
-
 export async function criarTarefa(dados) {
   if (!dados || typeof dados.titulo !== "string") {
     const erro = new Error("O título é obrigatório");
