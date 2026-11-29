@@ -1,7 +1,7 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import * as usuarioLogic from "./usuarioLogic.js";
 
-export async function obterTarefa(concluida, prioridade, busca) {
+export async function obterTarefa(concluida, prioridade, busca, usuarioId) {
   let tarefas = await tarefaRepository.ler();
 
   if (!Array.isArray(tarefas)) {
@@ -30,6 +30,10 @@ export async function obterTarefa(concluida, prioridade, busca) {
       if (!titulo.includes(texto)) {
         continue;
       }
+    }
+
+    if (usuarioId !== undefined && tarefa.usuarioId !== Number(usuarioId)) {
+      continue;
     }
 
     tarefasFiltradas.push(tarefa);

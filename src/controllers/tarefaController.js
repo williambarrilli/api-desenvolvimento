@@ -6,37 +6,47 @@ export async function obterTarefa(request, response) {
     const concluida = request.query.concluida;
     const prioridade = request.query.prioridade;
     const busca = request.query.busca;
+    const usuarioId = request.query.usuarioId;
 
-    if (concluida !== undefined) {
-      if (concluida !== "true" && concluida !== "false") {
-        return response.status(400).json({
-          mensagem: "Valor de concluida inválido",
-        });
-      }
+    if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
+      return response.status(400).json({
+        mensagem: "Filtro concluida inválido"
+      });
     }
 
-    if (prioridade !== undefined) {
-      if (prioridade !== "baixa" && prioridade !== "media" && prioridade !== "alta") {
-        return response.status(400).json({
-          mensagem: "Prioridade inválida",
-        });
-      }
+    if (prioridade !== undefined && prioridade !== "baixa" && prioridade !== "media" && prioridade !== "alta") {
+      return response.status(400).json({
+        mensagem: "Prioridade inválida"
+      });
     }
 
     if (busca !== undefined && typeof busca !== "string") {
       return response.status(400).json({
-        mensagem: "Busca inválida",
+        mensagem: "Busca inválida"
       });
     }
 
-    const tarefas = await tarefaLogic.obterTarefa(concluida, prioridade, busca);
+    if (usuarioId !== undefined) {
+      if (typeof usuarioId !== "string" || !Number.isInteger(Number(usuarioId)) || Number(usuarioId) <= 0) {
+        return response.status(400).json({
+          mensagem: "usuarioId inválido"
+        });
+      }
+    }
+
+    const tarefas = await tarefaLogic.obterTarefa(
+      concluida,
+      prioridade,
+      busca,
+      usuarioId
+    );
 
     return response.status(200).json(tarefas);
   } catch (error) {
-    console.error(`Erro ao obter tarefa: ${error.message}`);
+    console.error(error.message);
 
     return response.status(500).json({
-      mensagem: "Erro interno do servidor",
+      mensagem: "Erro interno do servidor"
     });
   }
 }
