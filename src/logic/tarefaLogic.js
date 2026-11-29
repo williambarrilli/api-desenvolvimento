@@ -209,3 +209,17 @@ export async function resumoTarefas() {
 
   return resumo;
 }
+
+export async function obterTarefasUsuario(id) {
+  const usuario = await usuarioLogic.buscarUsuario(id);
+  const tarefas = await obterTarefa();
+  const tarefasUsuario = [];
+
+  for (const tarefa of tarefas) {
+    if (tarefa.usuarioId === usuario.id) {
+      tarefasUsuario.push(tarefa);
+    }
+  }
+
+  return tarefasUsuario;
+}
