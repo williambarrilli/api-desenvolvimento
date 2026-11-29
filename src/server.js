@@ -32,6 +32,7 @@ app.get("/tarefas/:id", tarefaController.buscarTarefa);
 app.post("/tarefas", tarefaController.criarTarefa);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 app.delete("/tarefas/:id", tarefaController.excluirTarefa);
+app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

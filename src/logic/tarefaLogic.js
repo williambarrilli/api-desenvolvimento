@@ -126,3 +126,7 @@ export async function excluirTarefa(id) {
 
   return tarefa;
 }
+
+export async function concluirTarefa(id) {
+  return atualizarTarefa(id, { concluida: true });
+}
