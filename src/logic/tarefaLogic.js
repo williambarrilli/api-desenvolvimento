@@ -1,5 +1,7 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import * as usuarioLogic from "./usuarioLogic.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/Tarefa.js";
 
 export async function obterTarefa(concluida, prioridade, busca, usuarioId) {
   let tarefas = await tarefaRepository.ler();
@@ -270,4 +272,20 @@ export async function resumoTarefasUsuario(id) {
   }
 
   return resumo;
+}
+
+export function listarTarefas() {
+  return tarefaRepository.listar();
+}
+
+export function cadastrarTarefa(titulo, descricao, prioridade, concluida, usuarioID) {
+  const novaTarefa = new Tarefa(
+    titulo,
+    descricao,
+    prioridade,
+    concluida,
+    usuarioID
+  );
+
+  return tarefaRepository.cadastrarTarefa(novaTarefa);
 }
