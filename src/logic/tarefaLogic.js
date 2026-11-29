@@ -1,3 +1,4 @@
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
@@ -6,7 +7,10 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas(concluida, prioridade, busca) {
+export function listarTarefas(concluida, prioridade, busca, usuarioId) {
+  if (usuarioId !== undefined) {
+    return tarefaRepository.filtrarPorUsuario(usuarioId, concluida, prioridade, busca);
+  }
   if (busca !== undefined) {
     return tarefaRepository.pesquisarPorTitulo(busca, concluida, prioridade);
   }
@@ -26,6 +30,14 @@ export function cadastrarTarefa(body) {
   if (typeof body.titulo !== "string" || !body.titulo.trim()) {
     throw new Error("O campo titulo é obrigatório");
   }
+  if (!Number.isSafeInteger(body.usuarioId) || body.usuarioId <= 0) {
+    throw new Error("O campo usuarioId deve ser um inteiro positivo");
+  }
+  if (!usuarioRepository.buscarPorId(body.usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
   const tituloNormalizado = body.titulo.trim().toLowerCase();
   if (tarefaRepository.buscarPorTituloNormalizado(tituloNormalizado)) {
     const erro = new Error("Já existe uma tarefa com esse título");
@@ -33,6 +45,7 @@ export function cadastrarTarefa(body) {
     throw erro;
   }
   const novaTarefa={
+    usuarioId:body.usuarioId,
     titulo:body.titulo,
     descricao:body.descricao,
     prioridade:body.prioridade,
@@ -43,4 +56,21 @@ export function cadastrarTarefa(body) {
 
 export function obterResumo() {
   return tarefaRepository.obterResumo();
+}
+
+export function transferirUsuario(id, body) {
+  if (typeof id !== "string" || !/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+    throw Object.assign(new Error("ID da tarefa inválido"), { status: 400 });
+  }
+  const { usuarioId } = body ?? {};
+  if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
+    throw Object.assign(new Error("O campo usuarioId deve ser um inteiro positivo"), { status: 400 });
+  }
+  if (!tarefaRepository.buscarPorId(Number(id))) {
+    throw Object.assign(new Error("Tarefa não encontrada"), { status: 404 });
+  }
+  if (!usuarioRepository.buscarPorId(usuarioId)) {
+    throw Object.assign(new Error("Usuário não encontrado"), { status: 404 });
+  }
+  return tarefaRepository.transferirUsuario(Number(id), usuarioId);
 }
