@@ -29,9 +29,9 @@ export async function listarTarefas(request, response) {
   }
 }
 
-export async function cadastrarTarefa(request, response) {
+export async function criarTarefa(request, response) {
   try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+    const novaTarefa = await tarefaLogic.criarTarefa(request.body ?? {});
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
