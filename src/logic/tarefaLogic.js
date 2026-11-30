@@ -18,3 +18,17 @@ export function criarTarefa(body) {
   }
   return tarefaRepository.criar(novaTarefa);
 }
+
+export function obterTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
+export function atualizarTarefa(id, body) {
+  const tarefaAtualizada = {
+    titulo: body.titulo,
+    descricao: body.descricao,
+    prioridade: body.prioridade,
+    concluida: body.concluida,
+  };
+  return tarefaRepository.atualizar(id, tarefaAtualizada);
+}
