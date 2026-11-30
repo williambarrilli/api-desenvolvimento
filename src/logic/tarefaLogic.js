@@ -1,8 +1,22 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import { Tarefa } from "../models/tarefa.js";
 
-export function listarTarefas() {
-  return tarefaRepository.listar();
+export function listarTarefas(concluida) {
+  if (concluida === undefined) {
+    return tarefaRepository.listar();
+  }
+
+  if (concluida === "true") {
+    return tarefaRepository.filtrarConcluidas(true);
+  }
+
+  if (concluida === "false") {
+    return tarefaRepository.filtrarConcluidas(false);
+  }
+
+  const erro = new Error("Filtro concluida inválido");
+  erro.status = 400;
+  throw erro;
 }
 
 export function cadastrarTarefa(titulo, descricao, prioridade, concluida, usuarioID) {
@@ -95,3 +109,4 @@ export function concluirTarefa(id) {
 
   return tarefaRepository.concluirTarefa(tarefa.id);
 }
+

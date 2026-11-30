@@ -81,3 +81,15 @@ export function concluirTarefa(id) {
 
   return buscarPorId(id);
 }
+
+export function filtrarConcluidas(concluida) {
+  const tarefas = db.prepare(`
+    SELECT * FROM tarefas WHERE concluida = ?
+  `).all(Number(concluida));
+
+  for (const tarefa of tarefas) {
+    tarefa.concluida = Boolean(tarefa.concluida);
+  }
+
+  return tarefas;
+}
