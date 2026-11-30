@@ -93,3 +93,15 @@ export function filtrarConcluidas(concluida) {
 
   return tarefas;
 }
+
+export function filtrarPrioridade(prioridade) {
+  const tarefas = db.prepare(`
+    SELECT * FROM tarefas WHERE prioridade = ?
+  `).all(prioridade);
+
+  for (const tarefa of tarefas) {
+    tarefa.concluida = Boolean(tarefa.concluida);
+  }
+
+  return tarefas;
+}

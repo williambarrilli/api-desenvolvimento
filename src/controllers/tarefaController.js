@@ -3,7 +3,8 @@ import * as tarefaLogic from "../logic/tarefaLogic.js";
 export async function listarTarefas(request, response) {
   try {
     const tarefas = await tarefaLogic.listarTarefas(
-      request.query.concluida
+      request.query.concluida,
+      request.query.prioridade
     );
 
     return response.status(200).json(tarefas);

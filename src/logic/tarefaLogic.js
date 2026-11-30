@@ -1,22 +1,40 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import { Tarefa } from "../models/tarefa.js";
 
-export function listarTarefas(concluida) {
-  if (concluida === undefined) {
-    return tarefaRepository.listar();
+export function listarTarefas(concluida, prioridade) {
+  if (prioridade !== undefined) {
+    if (!["baixa", "media", "alta"].includes(prioridade)) {
+      const erro = new Error("Prioridade inválida");
+      erro.status = 400;
+      throw erro;
+    }
   }
 
-  if (concluida === "true") {
-    return tarefaRepository.filtrarConcluidas(true);
+  if (concluida !== undefined) {
+    if (concluida !== "true" && concluida !== "false") {
+      const erro = new Error("Filtro concluida inválido");
+      erro.status = 400;
+      throw erro;
+    }
   }
 
-  if (concluida === "false") {
-    return tarefaRepository.filtrarConcluidas(false);
+  if (prioridade !== undefined) {
+    const tarefas = tarefaRepository.filtrarPrioridade(prioridade);
+
+    if (concluida !== undefined) {
+      return tarefas.filter(
+        tarefa => tarefa.concluida === (concluida === "true")
+      );
+    }
+
+    return tarefas;
   }
 
-  const erro = new Error("Filtro concluida inválido");
-  erro.status = 400;
-  throw erro;
+  if (concluida !== undefined) {
+    return tarefaRepository.filtrarConcluidas(concluida === "true");
+  }
+
+  return tarefaRepository.listar();
 }
 
 export function cadastrarTarefa(titulo, descricao, prioridade, concluida, usuarioID) {
