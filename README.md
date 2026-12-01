@@ -135,6 +135,15 @@ Se já existir um título igual após ignorar espaços nas extremidades e
 diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
 registro original. Dados inválidos retornam HTTP 400.
 
+### `PATCH /tarefas/:id/usuario`
+
+Transfere a tarefa para o usuário informado no corpo JSON, por exemplo
+`{"usuarioId": 2}`. Retorna HTTP 200 com a tarefa atualizada e preserva
+todos os demais campos. O ID da tarefa e `usuarioId` devem ser inteiros
+positivos dentro do intervalo seguro do JavaScript. IDs inválidos ou a
+ausência de `usuarioId` retornam HTTP 400. Se a tarefa ou o usuário de
+destino não existir, retorna HTTP 404.
+
 ### `GET /usuarios`
 
 Retorna HTTP 200 com todos os usuários cadastrados, ordenados pelo ID.

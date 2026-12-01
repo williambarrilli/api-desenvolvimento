@@ -21,12 +21,26 @@ export class TarefaDuplicada extends Error {}
 
 export class UsuarioDaTarefaNaoEncontrado extends Error {}
 
-export function cadastrarTarefa({
-  titulo, descricao, prioridade, concluida, usuarioId,
-}) {
+function validarUsuarioId(usuarioId) {
   if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
     throw new DadosTarefaInvalidos("O campo usuarioId deve ser um inteiro positivo");
   }
+}
+
+export function transferirTarefa(id, usuarioId) {
+  const numeroId = Number(id);
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId < 1) {
+    throw new DadosTarefaInvalidos("O ID da tarefa deve ser um inteiro positivo válido");
+  }
+
+  validarUsuarioId(usuarioId);
+  return tarefaRepository.transferirParaUsuario(numeroId, usuarioId);
+}
+
+export function cadastrarTarefa({
+  titulo, descricao, prioridade, concluida, usuarioId,
+}) {
+  validarUsuarioId(usuarioId);
 
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new DadosTarefaInvalidos("O campo titulo é obrigatório");

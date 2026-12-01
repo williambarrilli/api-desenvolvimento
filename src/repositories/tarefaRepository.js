@@ -111,6 +111,20 @@ export function criar(tarefa, tituloNormalizado = null) {
     : buscarPorId(Number(resultado.lastInsertRowid));
 }
 
+export function transferirParaUsuario(id, usuarioId) {
+  const tarefa = db.prepare(
+    `
+    UPDATE tarefas
+    SET usuarioId = $usuarioId
+    WHERE id = $id
+      AND EXISTS (SELECT 1 FROM usuarios WHERE id = $usuarioId)
+    RETURNING *
+    `,
+  ).get({ $id: id, $usuarioId: usuarioId });
+
+  return mapearTarefa(tarefa);
+}
+
 // Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
 export function atualizar(id, tarefa) {
   const tarefaAtual = buscarPorId(id);
