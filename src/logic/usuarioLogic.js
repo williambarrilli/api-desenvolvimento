@@ -7,18 +7,35 @@ export class DadosUsuarioInvalidos extends Error {}
 
 export class EmailDuplicado extends Error {}
 
+export class UsuarioComTarefas extends Error {}
+
 export function listarUsuarios() {
   return usuarioRepository.listar();
 }
 
-export function buscarUsuarioPorId(id) {
+function validarId(id) {
   const numeroId = Number(id);
 
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId < 1) {
     throw new DadosUsuarioInvalidos("O ID deve ser um inteiro positivo válido");
   }
 
-  return usuarioRepository.buscarPorId(numeroId);
+  return numeroId;
+}
+
+export function buscarUsuarioPorId(id) {
+  return usuarioRepository.buscarPorId(validarId(id));
+}
+
+export function excluirUsuario(id) {
+  const numeroId = validarId(id);
+  const excluido = usuarioRepository.removerSemTarefas(numeroId);
+
+  if (excluido === null && usuarioRepository.buscarPorId(numeroId)) {
+    throw new UsuarioComTarefas("O usuário possui tarefas vinculadas");
+  }
+
+  return excluido;
 }
 
 export function listarTarefasDoUsuario(id) {

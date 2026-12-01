@@ -171,6 +171,12 @@ Dados inválidos retornam HTTP 400. Um email já cadastrado retorna HTTP 409.
 A comparação ignora espaços nas extremidades e diferenças entre maiúsculas
 e minúsculas. O cadastro original é preservado.
 
+### `DELETE /usuarios/:id`
+
+Exclui um usuário sem tarefas vinculadas e retorna HTTP 200 com seu `id`,
+`nome` e `email`. Se o usuário tiver tarefas vinculadas, retorna HTTP 409.
+Um ID inválido retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

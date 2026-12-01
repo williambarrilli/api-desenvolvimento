@@ -12,6 +12,17 @@ export function buscarPorId(id) {
   return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id) ?? null;
 }
 
+export function removerSemTarefas(id) {
+  return db.prepare(
+    `
+    DELETE FROM usuarios
+    WHERE id = $id
+      AND NOT EXISTS (SELECT 1 FROM tarefas WHERE usuarioId = $id)
+    RETURNING id, nome, email
+    `,
+  ).get({ $id: id }) ?? null;
+}
+
 export function criar({ nome, email }, emailNormalizado) {
   // Verifica e insere na mesma instrução para evitar cadastros concorrentes.
   return db.prepare(

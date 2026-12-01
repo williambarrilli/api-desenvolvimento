@@ -19,9 +19,13 @@ CREATE TABLE IF NOT EXISTS tarefas (
   usuarioId INTEGER REFERENCES usuarios(id)
 );
 
-INSERT OR IGNORE INTO usuarios (id, nome, email) VALUES
-  (1, 'Ana', 'ana@email.com'),
-  (2, 'Bruno', 'bruno@email.com');
+-- A sequência permanece após exclusões e impede recriar os usuários iniciais.
+WITH iniciais(id, nome, email) AS (
+  VALUES (1, 'Ana', 'ana@email.com'), (2, 'Bruno', 'bruno@email.com')
+)
+INSERT INTO usuarios (id, nome, email)
+SELECT id, nome, email FROM iniciais
+WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'usuarios');
 
 INSERT OR IGNORE INTO tarefas
   (id, titulo, descricao, prioridade, concluida)
