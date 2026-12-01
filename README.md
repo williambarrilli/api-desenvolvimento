@@ -116,8 +116,11 @@ Quando o banco estiver vazio, todos os contadores retornam zero.
 
 ### `POST /tarefas`
 
-Cria uma tarefa e retorna HTTP 201 com o registro criado. O campo `titulo`
-é obrigatório. Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+Cria uma tarefa vinculada a um usuário e retorna HTTP 201 com o registro criado,
+incluindo `usuarioId`. Os campos `titulo` e `usuarioId` são obrigatórios.
+Envie `usuarioId` como um número inteiro positivo dentro do intervalo seguro
+do JavaScript. Se o usuário não existir, a API retorna HTTP 404.
+Os campos `descricao`, `prioridade` e `concluida` são opcionais.
 Se já existir um título igual após ignorar espaços nas extremidades e
 diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
 registro original. Dados inválidos retornam HTTP 400.

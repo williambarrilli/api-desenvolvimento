@@ -69,6 +69,10 @@ export async function cadastrarTarefa(request, response) {
       return response.status(400).json({ mensagem: error.message });
     }
 
+    if (error instanceof tarefaLogic.UsuarioDaTarefaNaoEncontrado) {
+      return response.status(404).json({ mensagem: error.message });
+    }
+
     console.error(`Erro ao cadastrar tarefa: ${error.message}`);
 
     return response.status(500).json({

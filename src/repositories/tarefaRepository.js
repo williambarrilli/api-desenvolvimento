@@ -2,6 +2,15 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
+const colunaUsuario = db
+  .prepare("SELECT 1 FROM pragma_table_info(?) WHERE name = ?")
+  .get("tarefas", "usuarioId");
+
+// Bancos existentes conservam as tarefas sem vínculo.
+if (!colunaUsuario) {
+  db.exec("ALTER TABLE tarefas ADD COLUMN usuarioId INTEGER REFERENCES usuarios(id)");
+}
+
 // O lower() nativo do SQLite só converte letras ASCII.
 db.function("minusculas", { deterministic: true }, (texto) =>
   texto.toLowerCase(),
@@ -70,8 +79,8 @@ export function criar(tarefa, tituloNormalizado = null) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      SELECT ?, ?, ?, ?
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      SELECT ?, ?, ?, ?, ?
       WHERE $tituloNormalizado IS NULL OR NOT EXISTS (
         SELECT 1 FROM tarefas
         WHERE minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
@@ -84,6 +93,7 @@ export function criar(tarefa, tituloNormalizado = null) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
   return resultado.changes === 0

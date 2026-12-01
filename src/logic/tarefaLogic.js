@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -18,7 +19,15 @@ export class DadosTarefaInvalidos extends Error {}
 
 export class TarefaDuplicada extends Error {}
 
-export function cadastrarTarefa({ titulo, descricao, prioridade, concluida }) {
+export class UsuarioDaTarefaNaoEncontrado extends Error {}
+
+export function cadastrarTarefa({
+  titulo, descricao, prioridade, concluida, usuarioId,
+}) {
+  if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
+    throw new DadosTarefaInvalidos("O campo usuarioId deve ser um inteiro positivo");
+  }
+
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new DadosTarefaInvalidos("O campo titulo é obrigatório");
   }
@@ -35,9 +44,13 @@ export function cadastrarTarefa({ titulo, descricao, prioridade, concluida }) {
     throw new DadosTarefaInvalidos("O campo concluida deve ser booleano");
   }
 
+  if (!usuarioRepository.buscarPorId(usuarioId)) {
+    throw new UsuarioDaTarefaNaoEncontrado("Usuário não encontrado");
+  }
+
   const tituloNormalizado = titulo.trim().toLowerCase();
   const tarefa = tarefaRepository.criar(
-    { titulo, descricao, prioridade, concluida },
+    { titulo, descricao, prioridade, concluida, usuarioId },
     tituloNormalizado,
   );
 
