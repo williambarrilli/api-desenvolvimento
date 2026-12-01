@@ -28,14 +28,41 @@ function validarUsuarioId(usuarioId) {
   }
 }
 
-export function transferirTarefa(id, usuarioId) {
+function validarIdTarefa(id) {
   const numeroId = Number(id);
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId < 1) {
     throw new DadosTarefaInvalidos("O ID da tarefa deve ser um inteiro positivo válido");
   }
 
+  return numeroId;
+}
+
+export function transferirTarefa(id, usuarioId) {
+  const numeroId = validarIdTarefa(id);
   validarUsuarioId(usuarioId);
   return tarefaRepository.transferirParaUsuario(numeroId, usuarioId);
+}
+
+function validarTarefa(dados) {
+  try {
+    return new Tarefa(dados);
+  } catch (error) {
+    throw new DadosTarefaInvalidos(error.message);
+  }
+}
+
+export function atualizarTitulo(id, { titulo }) {
+  const numeroId = validarIdTarefa(id);
+  const tarefa = validarTarefa({ titulo });
+  const atualizada = tarefaRepository.atualizarTitulo(
+    numeroId, titulo, tarefa.titulo.toLowerCase(),
+  );
+
+  if (atualizada === null && tarefaRepository.buscarPorId(numeroId)) {
+    throw new TarefaDuplicada("Já existe uma tarefa com esse título");
+  }
+
+  return atualizada;
 }
 
 export function cadastrarTarefa({
@@ -43,12 +70,7 @@ export function cadastrarTarefa({
 }) {
   validarUsuarioId(usuarioId);
 
-  let dadosTarefa;
-  try {
-    dadosTarefa = new Tarefa({ titulo, descricao, prioridade: prioridade ?? null, concluida });
-  } catch (error) {
-    throw new DadosTarefaInvalidos(error.message);
-  }
+  const dadosTarefa = validarTarefa({ titulo, descricao, prioridade: prioridade ?? null, concluida });
 
   if (!usuarioRepository.buscarPorId(usuarioId)) {
     throw new UsuarioDaTarefaNaoEncontrado("Usuário não encontrado");

@@ -13,6 +13,11 @@ export class Tarefa {
       throw new Error("O campo titulo é obrigatório");
     }
 
+    const tituloNormalizado = titulo.trim();
+    if (/^\p{Decimal_Number}+$/u.test(tituloNormalizado)) {
+      throw new Error("O campo titulo não pode conter apenas números");
+    }
+
     if (typeof descricao !== "string") {
       throw new Error("O campo descricao deve ser um texto");
     }
@@ -31,7 +36,7 @@ export class Tarefa {
     }
 
     this.id = id;
-    this.titulo = titulo.trim();
+    this.titulo = tituloNormalizado;
     this.descricao = descricaoNormalizada || null;
     this.prioridade = prioridade;
     this.concluida = concluida;

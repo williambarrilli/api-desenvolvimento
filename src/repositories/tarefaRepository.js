@@ -112,6 +112,24 @@ export function criar(tarefa, tituloNormalizado = null) {
     : buscarPorId(Number(resultado.lastInsertRowid));
 }
 
+export function atualizarTitulo(id, titulo, tituloNormalizado) {
+  const tarefa = db.prepare(
+    `
+    UPDATE tarefas
+    SET titulo = $titulo
+    WHERE id = $id
+      AND NOT EXISTS (
+        SELECT 1 FROM tarefas
+        WHERE id <> $id
+          AND minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
+      )
+    RETURNING *
+    `,
+  ).get({ $id: id, $titulo: titulo, $tituloNormalizado: tituloNormalizado });
+
+  return mapearTarefa(tarefa);
+}
+
 export function transferirParaUsuario(id, usuarioId) {
   const tarefa = db.prepare(
     `
