@@ -44,6 +44,12 @@ export function listarTarefasDoUsuario(id) {
   return usuario === null ? null : tarefaRepository.listarPorUsuario(usuario.id);
 }
 
+export function resumirTarefasDoUsuario(id) {
+  const usuario = buscarUsuarioPorId(id);
+
+  return usuario === null ? null : tarefaRepository.resumir(usuario.id);
+}
+
 export function cadastrarUsuario({ nome, email }) {
   if (typeof nome !== "string" || nome.trim() === "") {
     throw new DadosUsuarioInvalidos("O campo nome é obrigatório");

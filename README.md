@@ -163,6 +163,14 @@ tarefa. Se o usuário existir e não tiver tarefas, retorna um array vazio.
 Um ID inválido retorna HTTP 400. Um ID válido sem usuário correspondente
 retorna HTTP 404.
 
+### `GET /usuarios/:id/resumo`
+
+Retorna HTTP 200 com `total`, `concluidas`, `pendentes` e `porPrioridade`
+(`baixa`, `media` e `alta`), considerando apenas as tarefas do usuário.
+Tarefas sem prioridade entram no total e na contagem por situação de conclusão.
+Para um usuário sem tarefas, todos os contadores são zero. Um ID inválido
+retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
+
 ### POST /usuarios
 
 Recebe um objeto JSON com os campos obrigatórios nome e email.

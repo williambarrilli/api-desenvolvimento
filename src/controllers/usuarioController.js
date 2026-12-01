@@ -47,6 +47,25 @@ export function listarTarefasDoUsuario(request, response) {
   }
 }
 
+export function resumirTarefasDoUsuario(request, response) {
+  try {
+    const resumo = usuarioLogic.resumirTarefasDoUsuario(request.params.id);
+
+    if (resumo === null) {
+      return response.status(404).json({ mensagem: "Usuário não encontrado" });
+    }
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    if (error instanceof usuarioLogic.DadosUsuarioInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error("Erro ao consultar resumo do usuário.");
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export function excluirUsuario(request, response) {
   try {
     const usuario = usuarioLogic.excluirUsuario(request.params.id);

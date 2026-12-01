@@ -58,7 +58,7 @@ export function listarPorUsuario(usuarioId) {
   return tarefas.map(mapearTarefa);
 }
 
-export function resumir() {
+export function resumir(usuarioId = null) {
   const { total, concluidas, pendentes, baixa, media, alta } = db.prepare(
     `
     SELECT
@@ -69,8 +69,9 @@ export function resumir() {
       COUNT(CASE WHEN prioridade = ? THEN 1 END) AS media,
       COUNT(CASE WHEN prioridade = ? THEN 1 END) AS alta
     FROM tarefas
+    WHERE ($usuarioId IS NULL OR usuarioId = $usuarioId)
     `,
-  ).get(1, 0, "baixa", "media", "alta");
+  ).get({ $usuarioId: usuarioId }, 1, 0, "baixa", "media", "alta");
 
   return { total, concluidas, pendentes, porPrioridade: { baixa, media, alta } };
 }
