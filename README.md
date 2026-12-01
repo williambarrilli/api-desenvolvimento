@@ -90,12 +90,22 @@ curl "http://localhost:3000/tarefas?prioridade=alta"
 
 Use `busca` para pesquisar um trecho literal do título sem diferenciar
 maiúsculas de minúsculas. A busca pode ser combinada com a prioridade.
-Uma busca vazia lista as tarefas que passam pelo filtro de prioridade,
-se houver. Repetir o parâmetro `busca` retorna HTTP 400.
+Uma busca vazia mantém os demais filtros. Repetir o parâmetro `busca`
+retorna HTTP 400.
 
 ```bash
 curl "http://localhost:3000/tarefas?busca=SQL"
 curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
+```
+
+Use `usuarioId` para listar somente as tarefas vinculadas ao usuário informado.
+O parâmetro pode ser combinado com `prioridade` e `busca`. Informe um inteiro
+positivo dentro do intervalo seguro do JavaScript, uma única vez. Um valor
+inválido ou repetido retorna HTTP 400. Quando não houver tarefas vinculadas
+ao ID informado, a API retorna HTTP 200 com `[]`.
+
+```bash
+curl "http://localhost:3000/tarefas?usuarioId=1&prioridade=alta"
 ```
 
 ### `GET /tarefas/resumo`
@@ -178,4 +188,4 @@ npm run exemplo
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Adicionar testes automatizados para controller, logic e repository.
-- Criar filtros por conclusão ou usuário.
+- Criar filtro por conclusão.

@@ -17,7 +17,7 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const { prioridade, busca } = request.query;
+    const { prioridade, busca, usuarioId } = request.query;
 
     if (
       prioridade !== undefined &&
@@ -34,7 +34,20 @@ export async function listarTarefas(request, response) {
       });
     }
 
-    const tarefas = await tarefaLogic.listarTarefas(prioridade, busca);
+    const numeroUsuarioId = typeof usuarioId === "string" ? Number(usuarioId) : undefined;
+    if (
+      usuarioId !== undefined &&
+      (typeof usuarioId !== "string" ||
+        !/^\d+$/.test(usuarioId) ||
+        !Number.isSafeInteger(numeroUsuarioId) ||
+        numeroUsuarioId < 1)
+    ) {
+      return response.status(400).json({
+        mensagem: "O parâmetro usuarioId deve ser um inteiro positivo válido",
+      });
+    }
+
+    const tarefas = await tarefaLogic.listarTarefas(prioridade, busca, numeroUsuarioId);
 
     return response.status(200).json(tarefas);
   } catch (error) {

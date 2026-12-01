@@ -32,17 +32,19 @@ function mapearTarefa(linha) {
 }
 
 // Retorna as tarefas ordenadas pelo id, aplicando os filtros informados.
-export function listar(prioridade, busca) {
+export function listar(prioridade, busca, usuarioId) {
   const tarefas = db.prepare(
     `
     SELECT * FROM tarefas
     WHERE ($prioridade IS NULL OR prioridade = $prioridade)
       AND ($busca IS NULL OR instr(minusculas(titulo), $busca) > 0)
+      AND ($usuarioId IS NULL OR usuarioId = $usuarioId)
     ORDER BY id
     `,
   ).all({
     $prioridade: prioridade ?? null,
     $busca: busca?.toLowerCase() ?? null,
+    $usuarioId: usuarioId ?? null,
   });
 
   return tarefas.map(mapearTarefa);
