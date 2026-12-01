@@ -28,6 +28,25 @@ export function buscarUsuarioPorId(request, response) {
   }
 }
 
+export function listarTarefasDoUsuario(request, response) {
+  try {
+    const tarefas = usuarioLogic.listarTarefasDoUsuario(request.params.id);
+
+    if (tarefas === null) {
+      return response.status(404).json({ mensagem: "Usuário não encontrado" });
+    }
+
+    return response.status(200).json(tarefas);
+  } catch (error) {
+    if (error instanceof usuarioLogic.DadosUsuarioInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error("Erro ao listar tarefas do usuário.");
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export function cadastrarUsuario(request, response) {
   try {
     const usuario = usuarioLogic.cadastrarUsuario(request.body ?? {});

@@ -137,6 +137,13 @@ Retorna HTTP 200 com `id`, `nome` e `email` do usuário. O ID deve ser um
 inteiro positivo dentro do intervalo seguro do JavaScript. IDs inválidos
 retornam HTTP 400. Um ID válido sem usuário correspondente retorna HTTP 404.
 
+### `GET /usuarios/:id/tarefas`
+
+Retorna HTTP 200 com as tarefas vinculadas ao usuário, ordenadas pelo ID da
+tarefa. Se o usuário existir e não tiver tarefas, retorna um array vazio.
+Um ID inválido retorna HTTP 400. Um ID válido sem usuário correspondente
+retorna HTTP 404.
+
 ### POST /usuarios
 
 Recebe um objeto JSON com os campos obrigatórios nome e email.

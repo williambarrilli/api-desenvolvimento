@@ -48,6 +48,14 @@ export function listar(prioridade, busca) {
   return tarefas.map(mapearTarefa);
 }
 
+export function listarPorUsuario(usuarioId) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id")
+    .all(usuarioId);
+
+  return tarefas.map(mapearTarefa);
+}
+
 export function resumir() {
   const { total, concluidas, pendentes, baixa, media, alta } = db.prepare(
     `

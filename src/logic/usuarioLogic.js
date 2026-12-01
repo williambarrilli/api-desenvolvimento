@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 const formatoEmail = /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
 
@@ -18,6 +19,12 @@ export function buscarUsuarioPorId(id) {
   }
 
   return usuarioRepository.buscarPorId(numeroId);
+}
+
+export function listarTarefasDoUsuario(id) {
+  const usuario = buscarUsuarioPorId(id);
+
+  return usuario === null ? null : tarefaRepository.listarPorUsuario(usuario.id);
 }
 
 export function cadastrarUsuario({ nome, email }) {
