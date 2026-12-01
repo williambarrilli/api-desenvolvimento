@@ -131,6 +131,10 @@ incluindo `usuarioId`. Os campos `titulo` e `usuarioId` são obrigatórios.
 Envie `usuarioId` como um número inteiro positivo dentro do intervalo seguro
 do JavaScript. Se o usuário não existir, a API retorna HTTP 404.
 Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+A descrição, quando enviada, deve ser um texto com até 200 caracteres após
+remover os espaços das extremidades. Uma descrição omitida, vazia ou composta
+apenas por espaços é salva como `null`. Valores enviados que não sejam texto
+retornam HTTP 400.
 Se já existir um título igual após ignorar espaços nas extremidades e
 diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
 registro original. Dados inválidos retornam HTTP 400.
@@ -199,7 +203,7 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/tarefa.js`: valida os dados da tarefa e normaliza a descrição.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
