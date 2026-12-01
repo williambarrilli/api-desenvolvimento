@@ -9,7 +9,7 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
-export function cadastrarTarefa(body) {
+export function criarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
     descricao:body.descricao,
@@ -17,4 +17,18 @@ export function cadastrarTarefa(body) {
     concluida:body.concluida,
   }
   return tarefaRepository.criar(novaTarefa);
+}
+
+export function obterTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
+export function atualizarTarefa(id, body) {
+  const tarefaAtualizada = {
+    titulo: body.titulo,
+    descricao: body.descricao,
+    prioridade: body.prioridade,
+    concluida: body.concluida,
+  };
+  return tarefaRepository.atualizar(id, tarefaAtualizada);
 }
