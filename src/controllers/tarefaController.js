@@ -16,8 +16,14 @@ export async function obterTarefa(request, response) {
 }
 
 export async function listarTarefas(request, response) {
+  const { concluida } = request.query;
+
+  if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
+    return response.status(400).json({ mensagem: "O parâmetro concluida deve ser true ou false" });
+  }
+
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const tarefas = await tarefaLogic.listarTarefas(concluida);
 
     return response.status(200).json(tarefas);
   } catch (error) {
