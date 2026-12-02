@@ -9,6 +9,13 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
+export function resumirTarefas() {
+  const { total, concluidas, pendentes, baixa, media, alta } = tarefaRepository.contarTarefas();
+
+  return { total, concluidas, pendentes, porPrioridade: { baixa, media, alta } };
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
