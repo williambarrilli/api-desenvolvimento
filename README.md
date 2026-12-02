@@ -142,6 +142,9 @@ registro original. Dados inválidos retornam HTTP 400.
 Títulos compostos apenas por dígitos, após remover os espaços das extremidades,
 retornam HTTP 400.
 
+O cadastro da quarta tarefa aberta para o mesmo usuário retorna HTTP 409.
+Tarefas concluídas e tarefas sem vínculo ficam fora da contagem.
+
 ### `GET /tarefas/:id`
 
 Retorna HTTP 200 com a tarefa. Um ID inválido retorna HTTP 400 e uma tarefa

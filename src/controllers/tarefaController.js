@@ -98,7 +98,7 @@ export async function cadastrarTarefa(request, response) {
     }
 
     if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
-      return response.status(400).json({ mensagem: error.message });
+      return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
     if (error instanceof tarefaLogic.UsuarioDaTarefaNaoEncontrado) {

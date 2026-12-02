@@ -2,6 +2,8 @@ import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import { Tarefa } from "../models/tarefa.js";
 
+const LIMITE_TAREFAS_ABERTAS = 3;
+
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
@@ -101,6 +103,14 @@ function verificarAlteracaoDePrioridade(tarefa, prioridade) {
   }
 }
 
+function verificarLimiteDeTarefasAbertas(usuarioId, concluida) {
+  if (!concluida && tarefaRepository.contarAbertasPorUsuario(usuarioId) >= LIMITE_TAREFAS_ABERTAS) {
+    const erro = new DadosTarefaInvalidos("O usuário já possui 3 tarefas abertas");
+    erro.status = 409;
+    throw erro;
+  }
+}
+
 export function cadastrarTarefa({
   titulo, descricao, prioridade, concluida, usuarioId,
 }) {
@@ -112,14 +122,17 @@ export function cadastrarTarefa({
     throw new UsuarioDaTarefaNaoEncontrado("Usuário não encontrado");
   }
 
+  verificarLimiteDeTarefasAbertas(usuarioId, dadosTarefa.concluida);
   const tituloNormalizado = dadosTarefa.titulo.toLowerCase();
   // O cadastro mantém o título original na resposta e no banco.
   const tarefa = tarefaRepository.criar(
     { ...dadosTarefa, titulo, usuarioId },
     tituloNormalizado,
+    LIMITE_TAREFAS_ABERTAS,
   );
 
   if (tarefa === null) {
+    verificarLimiteDeTarefasAbertas(usuarioId, dadosTarefa.concluida);
     throw new TarefaDuplicada("Já existe uma tarefa com esse título");
   }
 

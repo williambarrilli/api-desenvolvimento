@@ -84,27 +84,39 @@ export function buscarPorId(id) {
   return mapearTarefa(tarefa);
 }
 
-// Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
-export function criar(tarefa, tituloNormalizado = null) {
+export function contarAbertasPorUsuario(usuarioId) {
+  return db.prepare(
+    "SELECT COUNT(*) AS total FROM tarefas WHERE usuarioId = ? AND concluida = 0",
+  ).get(usuarioId).total;
+}
+
+// Verifica o limite na inserção para proteger cadastros concorrentes.
+export function criar(tarefa, tituloNormalizado = null, limiteAbertas = null) {
   const resultado = db
     .prepare(
       `
       INSERT INTO tarefas
         (titulo, descricao, prioridade, concluida, usuarioId)
-      SELECT ?, ?, ?, ?, ?
-      WHERE $tituloNormalizado IS NULL OR NOT EXISTS (
+      SELECT ?, ?, ?, $concluida, $usuarioId
+      WHERE ($tituloNormalizado IS NULL OR NOT EXISTS (
         SELECT 1 FROM tarefas
         WHERE minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
-      )
+      ))
+        AND ($limiteAbertas IS NULL OR $usuarioId IS NULL OR $concluida = 1 OR (
+          SELECT COUNT(*) FROM tarefas WHERE usuarioId = $usuarioId AND concluida = 0
+        ) < $limiteAbertas)
     `,
     )
     .run(
-      { $tituloNormalizado: tituloNormalizado },
+      {
+        $tituloNormalizado: tituloNormalizado,
+        $limiteAbertas: limiteAbertas,
+        $concluida: tarefa.concluida ? 1 : 0,
+        $usuarioId: tarefa.usuarioId ?? null,
+      },
       tarefa.titulo,
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
-      tarefa.concluida ? 1 : 0,
-      tarefa.usuarioId ?? null,
     );
 
   return resultado.changes === 0
