@@ -72,6 +72,16 @@ export async function removerTarefa(request, response) {
   return response.status(200).json(tarefa);
 }
 
+export async function concluirTarefa(request, response) {
+  const tarefa = await tarefaLogic.concluirTarefa(Number(request.params.id));
+
+  if (!tarefa) {
+    return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+  }
+
+  return response.status(200).json(tarefa);
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
