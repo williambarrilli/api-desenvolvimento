@@ -84,6 +84,15 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### `POST /tarefas`
+
+Cria uma tarefa e retorna HTTP 201 com o registro criado. Envie `titulo` no JSON.
+Os campos `descricao`, `prioridade`, `concluida` e `usuarioId` são opcionais.
+Quando informado, `usuarioId` deve identificar um usuário existente.
+A quarta tarefa aberta do mesmo usuário retorna HTTP 409. Tarefas concluídas
+e tarefas sem usuário ficam fora da contagem. Entradas inválidas retornam
+HTTP 400, e um usuário inexistente retorna HTTP 404.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -98,7 +107,7 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/tarefa.js`: valida os dados da tarefa.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
@@ -107,9 +116,7 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
-- Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtros por conclusão, prioridade ou usuário.

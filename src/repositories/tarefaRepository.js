@@ -28,14 +28,35 @@ export function buscarPorId(id) {
   return mapearTarefa(tarefa);
 }
 
+export function contarAbertasPorUsuario(usuarioId) {
+  const resultado = db.prepare(
+    "SELECT COUNT(*) AS total FROM tarefas WHERE usuarioId = ? AND concluida = 0",
+  ).get(usuarioId);
+
+  return resultado.total;
+}
+
+export function emTransacao(operacao) {
+  db.exec("BEGIN IMMEDIATE");
+
+  try {
+    const resultado = operacao();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 // Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
 export function criar(tarefa) {
   const resultado = db
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -43,6 +64,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
