@@ -46,3 +46,18 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export function concluirTarefa(request, response) {
+  try {
+    const tarefa = tarefaLogic.concluirTarefa(request.params.id);
+
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    console.error("Erro ao concluir tarefa: " + error.message);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}

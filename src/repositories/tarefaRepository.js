@@ -82,3 +82,11 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function concluir(id) {
+  const tarefa = db
+    .prepare("UPDATE tarefas SET concluida = 1 WHERE id = ? RETURNING *")
+    .get(id);
+
+  return mapearTarefa(tarefa);
+}
