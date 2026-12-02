@@ -16,8 +16,13 @@ export async function obterTarefa(request, response) {
 }
 
 export async function listarTarefas(request, response) {
+  const { prioridade } = request.query;
+  if (prioridade !== undefined && !["baixa", "media", "alta"].includes(prioridade)) {
+    return response.status(400).json({ mensagem: "O parâmetro prioridade deve ser baixa, media ou alta" });
+  }
+
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const tarefas = await tarefaLogic.listarTarefas(prioridade);
 
     return response.status(200).json(tarefas);
   } catch (error) {
