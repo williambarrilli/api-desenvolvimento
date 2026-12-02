@@ -35,7 +35,7 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
+    if (error.status === 400) {
       return response.status(400).json({ mensagem: error.message });
     }
 
@@ -44,5 +44,33 @@ export async function cadastrarTarefa(request, response) {
     return response.status(500).json({
       mensagem: "Erro interno do servidor",
     });
+  }
+}
+
+export function atualizarTarefa(request, response) {
+  const id = Number(request.params.id);
+  if (!/^\d+$/.test(request.params.id) || !Number.isSafeInteger(id) || id < 1) {
+    return response.status(400).json({ mensagem: "O id deve ser um inteiro positivo" });
+  }
+
+  const body = request.body ?? {};
+  if (Array.isArray(body)) {
+    return response.status(400).json({ mensagem: "O corpo deve ser um objeto JSON" });
+  }
+
+  try {
+    const tarefa = tarefaLogic.atualizarTarefa(id, body);
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 400) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao atualizar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }
