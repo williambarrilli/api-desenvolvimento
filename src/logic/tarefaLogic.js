@@ -1,11 +1,26 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
+// Mantém a rota inicial GET / retornando a tarefa de ID 1.
 export function obterTarefa() {
-  return tarefaRepository.buscarPorId(1);
+  return buscarTarefa(1);
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
+export function buscarTarefa(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
+export function transferirTarefa(tarefaId, usuarioId) {
+  if (!usuarioRepository.buscarPorId(usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefaRepository.atualizar(tarefaId, { usuarioId });
+}
+
+// A logic coordena a consulta; somente o repository acessa o arquivo.
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
