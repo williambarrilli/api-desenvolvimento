@@ -55,6 +55,11 @@ A API ficará disponível em `http://localhost:3000`.
 
 ## Endpoint inicial
 
+### `GET /tarefas`
+
+Retorna HTTP 200 com um array JSON de tarefas na ordem em que foram salvas.
+Se ainda não houver tarefas, retorna `[]`.
+
 ### `POST /tarefas`
 
 Cria uma tarefa em `data/tarefa.json` e retorna HTTP 201 com o registro e seu
@@ -95,7 +100,6 @@ O repository recria o arquivo com a tarefa padrão se ele ainda não existir.
 
 ## Sugestões de issues para os alunos
 
-- Criar uma rota `GET /tarefas` para listar tarefas.
 - Permitir cadastrar uma tarefa usando `POST`.
 - Permitir alterar uma tarefa usando `PUT` ou `PATCH`.
 - Permitir remover uma tarefa usando `DELETE`.
