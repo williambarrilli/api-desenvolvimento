@@ -113,9 +113,9 @@ export async function cadastrarTarefa(request, response) {
   }
 }
 
-export function atualizarTitulo(request, response) {
+export function atualizarTarefa(request, response) {
   try {
-    const tarefa = tarefaLogic.atualizarTitulo(request.params.id, request.body ?? {});
+    const tarefa = tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {});
 
     if (tarefa === null) {
       return response.status(404).json({ mensagem: "Tarefa não encontrada" });
@@ -127,7 +127,7 @@ export function atualizarTitulo(request, response) {
       return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
-    console.error(`Erro ao atualizar título: ${error.message}`);
+    console.error(`Erro ao atualizar tarefa: ${error.message}`);
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }

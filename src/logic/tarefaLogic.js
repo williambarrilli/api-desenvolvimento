@@ -55,20 +55,50 @@ function validarTarefa(dados) {
   }
 }
 
-export function atualizarTitulo(id, { titulo }) {
+export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }) {
   const numeroId = validarIdTarefa(id);
-  const tarefa = validarTarefa({ titulo });
-  const atualizada = tarefaRepository.atualizarTitulo(
-    numeroId, titulo, tarefa.titulo.toLowerCase(),
-  );
+  const atual = tarefaRepository.buscarPorId(numeroId);
+  if (atual === null) return null;
 
-  if (atualizada === null && tarefaRepository.buscarPorId(numeroId)) {
+  if ([titulo, descricao, prioridade, concluida].every((valor) => valor === undefined)) {
+    throw new DadosTarefaInvalidos("Informe ao menos um campo para atualizar");
+  }
+
+  const dados = validarTarefa({
+    titulo: titulo === undefined ? "Tarefa" : titulo,
+    descricao,
+    prioridade,
+    concluida,
+  });
+
+  verificarAlteracaoDePrioridade(atual, prioridade);
+  const atualizada = tarefaRepository.atualizarParcial(numeroId, {
+    titulo,
+    tituloNormalizado: titulo === undefined ? null : dados.titulo.toLowerCase(),
+    descricao: descricao === undefined ? undefined : dados.descricao,
+    prioridade,
+    concluida,
+  });
+
+  if (atualizada === null) {
+    const tarefa = tarefaRepository.buscarPorId(numeroId);
+    if (tarefa === null) return null;
+    verificarAlteracaoDePrioridade(tarefa, prioridade);
+
     const erro = new DadosTarefaInvalidos("Já existe uma tarefa com esse título");
     erro.status = 409;
     throw erro;
   }
 
   return atualizada;
+}
+
+function verificarAlteracaoDePrioridade(tarefa, prioridade) {
+  if (tarefa.concluida && prioridade !== undefined && prioridade !== tarefa.prioridade) {
+    const erro = new DadosTarefaInvalidos("A prioridade de uma tarefa concluída não pode ser alterada");
+    erro.status = 409;
+    throw erro;
+  }
 }
 
 export function cadastrarTarefa({
