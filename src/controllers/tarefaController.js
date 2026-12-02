@@ -15,6 +15,25 @@ export async function obterTarefa(request, response) {
   }
 }
 
+export function buscarTarefaPorId(request, response) {
+  try {
+    const tarefa = tarefaLogic.buscarTarefaPorId(request.params.id);
+
+    if (tarefa === null) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao buscar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export async function listarTarefas(request, response) {
   try {
     const { prioridade, busca, usuarioId } = request.query;
@@ -105,11 +124,7 @@ export function atualizarTitulo(request, response) {
     return response.status(200).json(tarefa);
   } catch (error) {
     if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
-      return response.status(400).json({ mensagem: error.message });
-    }
-
-    if (error instanceof tarefaLogic.TarefaDuplicada) {
-      return response.status(409).json({ mensagem: error.message });
+      return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
     console.error(`Erro ao atualizar título: ${error.message}`);

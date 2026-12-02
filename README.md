@@ -142,11 +142,19 @@ registro original. Dados inválidos retornam HTTP 400.
 Títulos compostos apenas por dígitos, após remover os espaços das extremidades,
 retornam HTTP 400.
 
+### `GET /tarefas/:id`
+
+Retorna HTTP 200 com a tarefa. Um ID inválido retorna HTTP 400 e uma tarefa
+inexistente retorna HTTP 404.
+
 ### `PATCH /tarefas/:id`
 
 Atualiza o `titulo` enviado no corpo JSON e retorna HTTP 200 com a tarefa.
 Os demais campos são preservados. Um ID ou título inválido retorna HTTP 400.
-Uma tarefa inexistente retorna HTTP 404 e um título já usado retorna HTTP 409.
+Uma tarefa inexistente retorna HTTP 404. Se outra tarefa já tiver o título,
+ignorando espaços nas extremidades e diferenças entre maiúsculas e minúsculas,
+retorna HTTP 409 e preserva a tarefa original. Manter o próprio título retorna
+HTTP 200.
 
 ### `PATCH /tarefas/:id/usuario`
 
@@ -220,7 +228,6 @@ npm run exemplo
 
 ## Sugestões de atividades
 
-- Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtro por conclusão.

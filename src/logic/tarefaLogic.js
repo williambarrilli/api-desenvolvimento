@@ -43,6 +43,10 @@ export function transferirTarefa(id, usuarioId) {
   return tarefaRepository.transferirParaUsuario(numeroId, usuarioId);
 }
 
+export function buscarTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(validarIdTarefa(id));
+}
+
 function validarTarefa(dados) {
   try {
     return new Tarefa(dados);
@@ -59,7 +63,9 @@ export function atualizarTitulo(id, { titulo }) {
   );
 
   if (atualizada === null && tarefaRepository.buscarPorId(numeroId)) {
-    throw new TarefaDuplicada("Já existe uma tarefa com esse título");
+    const erro = new DadosTarefaInvalidos("Já existe uma tarefa com esse título");
+    erro.status = 409;
+    throw erro;
   }
 
   return atualizada;
