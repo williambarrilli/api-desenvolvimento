@@ -16,8 +16,13 @@ export async function obterTarefa(request, response) {
 }
 
 export async function listarTarefas(request, response) {
+  const { busca } = request.query;
+  if (busca !== undefined && typeof busca !== "string") {
+    return response.status(400).json({ mensagem: "Envie o parâmetro busca uma única vez" });
+  }
+
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const tarefas = await tarefaLogic.listarTarefas(busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {
@@ -35,8 +40,8 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
+    if (error.status === 400 || error.status === 409) {
+      return response.status(error.status).json({ mensagem: error.message });
     }
 
     console.error(`Erro ao cadastrar tarefa: ${error.message}`);
