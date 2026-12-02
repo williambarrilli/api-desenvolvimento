@@ -46,3 +46,23 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export function resumirTarefasDoUsuario(request, response) {
+  const valor = request.params.id;
+  const id = Number(valor);
+  if (/\D/.test(valor) || !Number.isSafeInteger(id) || id < 1) {
+    return response.status(400).json({ mensagem: "O id deve ser um inteiro positivo" });
+  }
+
+  try {
+    const resumo = tarefaLogic.resumirTarefasDoUsuario(id);
+    if (resumo === null) {
+      return response.status(404).json({ mensagem: "Usuário não encontrado" });
+    }
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    console.error(`Erro ao resumir tarefas do usuário: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
