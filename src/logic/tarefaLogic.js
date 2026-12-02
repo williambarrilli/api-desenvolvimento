@@ -1,20 +1,14 @@
-import * as tarefaRepository from "../repositories/tarefaRepository.js";
+const repository = require('../repository/tarefasRepository');
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
-export function obterTarefa() {
-  return tarefaRepository.buscarPorId(1);
+class ErroValidacao extends Error {}
+
+function listarTarefas() {
+  const tarefas = repository.listar();
+  return Array.isArray(tarefas) ? tarefas : [];
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+function criarTarefa(dados) {
+  // ... seu código atual, sem mudar nada ...
 }
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
-  }
-  return tarefaRepository.criar(novaTarefa);
-}
+
+module.exports = { listarTarefas, criarTarefa, ErroValidacao };
