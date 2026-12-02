@@ -1,5 +1,25 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
+export class DadosTarefaInvalidos extends Error {}
+
+export function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
+  if (typeof titulo !== "string" || titulo.trim() === "") {
+    throw new DadosTarefaInvalidos("O campo titulo é obrigatório");
+  }
+
+  if (typeof descricao !== "string") {
+    throw new DadosTarefaInvalidos("O campo descricao deve ser um texto");
+  }
+
+  if (!["baixa", "media", "alta"].includes(prioridade)) {
+    throw new DadosTarefaInvalidos("Prioridade inválida");
+  }
+
+  return tarefaRepository.criar({
+    titulo: titulo.trim(), descricao, prioridade, concluida: false,
+  });
+}
+
 export async function obterTarefa() {
   return tarefaRepository.ler();
 }

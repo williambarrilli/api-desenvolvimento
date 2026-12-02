@@ -1,5 +1,19 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
 
+export async function cadastrarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+    return response.status(201).json(tarefa);
+  } catch (error) {
+    if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export async function obterTarefa(request, response) {
   try {
     const tarefa = await tarefaLogic.obterTarefa();

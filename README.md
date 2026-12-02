@@ -55,6 +55,14 @@ A API ficará disponível em `http://localhost:3000`.
 
 ## Endpoint inicial
 
+### `POST /tarefas`
+
+Cria uma tarefa em `data/tarefa.json` e retorna HTTP 201 com o registro e seu
+ID. Envie `titulo` como texto obrigatório. A descrição padrão é vazia, a
+prioridade padrão é `media` e a tarefa começa com `concluida: false`.
+As prioridades disponíveis são `baixa`, `media` e `alta`. Dados inválidos
+retornam HTTP 400.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:
