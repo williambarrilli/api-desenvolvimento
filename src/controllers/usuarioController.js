@@ -50,6 +50,24 @@ export async function listarTarefasDoUsuario(request, response) {
   }
 }
 
+export async function obterResumoDoUsuario(request, response) {
+  try {
+    const resumo = await usuarioLogic.obterResumoDoUsuario(request.params.id);
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    if (error.status) {
+      return response.status(error.status).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao obter resumo do usuário: ${error.message}`);
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
+
 export async function removerUsuario(request, response) {
   try {
     const usuario = await usuarioLogic.removerUsuario(request.params.id);

@@ -37,6 +37,7 @@ app.get("/tarefas/:id", tarefaController.buscarTarefa);
 app.get("/usuarios", usuarioController.listarUsuarios);
 app.get("/usuarios/:id", usuarioController.buscarUsuario);
 app.get("/usuarios/:id/tarefas", usuarioController.listarTarefasDoUsuario);
+app.get("/usuarios/:id/resumo", usuarioController.obterResumoDoUsuario);
 app.post("/usuarios", usuarioController.cadastrarUsuario);
 app.delete("/usuarios/:id", usuarioController.removerUsuario);
 

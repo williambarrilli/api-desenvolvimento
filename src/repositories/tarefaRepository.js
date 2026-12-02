@@ -41,6 +41,19 @@ export function listarPorUsuario(usuarioId) {
   return tarefas.map(mapearTarefa);
 }
 
+function montarResumo(linha) {
+  return {
+    total: linha.total,
+    concluidas: linha.concluidas,
+    pendentes: linha.pendentes,
+    porPrioridade: {
+      baixa: linha.baixa,
+      media: linha.media,
+      alta: linha.alta,
+    },
+  };
+}
+
 export function resumo() {
   const linha = db
     .prepare(
@@ -57,16 +70,27 @@ export function resumo() {
     )
     .get();
 
-  return {
-    total: linha.total,
-    concluidas: linha.concluidas,
-    pendentes: linha.pendentes,
-    porPrioridade: {
-      baixa: linha.baixa,
-      media: linha.media,
-      alta: linha.alta,
-    },
-  };
+  return montarResumo(linha);
+}
+
+export function resumoPorUsuario(usuarioId) {
+  const linha = db
+    .prepare(
+      `
+      SELECT
+        COUNT(*) AS total,
+        COALESCE(SUM(CASE WHEN concluida = 1 THEN 1 ELSE 0 END), 0) AS concluidas,
+        COALESCE(SUM(CASE WHEN concluida = 0 THEN 1 ELSE 0 END), 0) AS pendentes,
+        COALESCE(SUM(CASE WHEN prioridade = 'baixa' THEN 1 ELSE 0 END), 0) AS baixa,
+        COALESCE(SUM(CASE WHEN prioridade = 'media' THEN 1 ELSE 0 END), 0) AS media,
+        COALESCE(SUM(CASE WHEN prioridade = 'alta' THEN 1 ELSE 0 END), 0) AS alta
+      FROM tarefas
+      WHERE usuarioId = ?
+    `,
+    )
+    .get(usuarioId);
+
+  return montarResumo(linha);
 }
 
 export function buscarPorId(id) {
