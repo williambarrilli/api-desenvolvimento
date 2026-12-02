@@ -29,6 +29,27 @@ export async function listarTarefas(request, response) {
   }
 }
 
+export function listarTarefasDoUsuario(request, response) {
+  const { id } = request.params;
+
+  if (!/^0*[1-9]\d*$/.test(id)) {
+    return response.status(400).json({ mensagem: "O id deve ser um inteiro positivo" });
+  }
+
+  try {
+    const tarefas = tarefaLogic.listarTarefasDoUsuario(id);
+
+    if (tarefas === null) {
+      return response.status(404).json({ mensagem: "Usuário não encontrado" });
+    }
+
+    return response.status(200).json(tarefas);
+  } catch (error) {
+    console.error("Erro ao listar tarefas do usuário: " + error.message);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
