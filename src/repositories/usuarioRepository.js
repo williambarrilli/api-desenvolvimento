@@ -33,3 +33,7 @@ export function criar({ nome, email }) {
     `,
   ).get(nome, email);
 }
+
+export function buscarPorId(id) {
+  return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id);
+}

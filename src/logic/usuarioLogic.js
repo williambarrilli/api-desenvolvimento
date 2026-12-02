@@ -20,3 +20,7 @@ export function cadastrarUsuario({ nome, email }) {
     return usuarioRepository.criar({ nome: nome.trim(), email: emailCadastro });
   });
 }
+
+export function buscarUsuarioPorId(id) {
+  return usuarioRepository.buscarPorId(id);
+}
