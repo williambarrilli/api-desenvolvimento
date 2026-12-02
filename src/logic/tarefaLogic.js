@@ -47,6 +47,16 @@ export function atualizarTarefa(id, body) {
   return tarefaRepository.atualizar(id, dados);
 }
 
+export function removerTarefa(id) {
+  const tarefa = tarefaRepository.buscarPorId(id);
+
+  if (tarefa) {
+    tarefaRepository.remover(id);
+  }
+
+  return tarefa;
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
