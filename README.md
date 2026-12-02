@@ -73,6 +73,13 @@ prioridade padrão é `media` e a tarefa começa com `concluida: false`.
 As prioridades disponíveis são `baixa`, `media` e `alta`. Dados inválidos
 retornam HTTP 400.
 
+### `PATCH /tarefas/:id`
+
+Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e
+`concluida`. Envie pelo menos um deles. Os campos omitidos e o ID são
+preservados. Retorna HTTP 200 com a tarefa atualizada, HTTP 400 para dados
+inválidos ou HTTP 404 quando a tarefa não existe.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:

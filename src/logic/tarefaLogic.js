@@ -2,31 +2,68 @@ import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 export class DadosTarefaInvalidos extends Error {}
 
-export function buscarTarefaPorId(id) {
+function validarId(id) {
   const numeroId = Number(id);
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId < 1) {
     throw new DadosTarefaInvalidos("O ID deve ser um inteiro positivo válido");
   }
 
-  return tarefaRepository.buscarPorId(numeroId);
+  return numeroId;
 }
 
-export function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
+export function buscarTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(validarId(id));
+}
+
+function validarTitulo(titulo) {
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new DadosTarefaInvalidos("O campo titulo é obrigatório");
   }
 
-  if (typeof descricao !== "string") {
+  return titulo.trim();
+}
+
+function validarCampos({ descricao, prioridade, concluida }) {
+  if (descricao !== undefined && typeof descricao !== "string") {
     throw new DadosTarefaInvalidos("O campo descricao deve ser um texto");
   }
 
-  if (!["baixa", "media", "alta"].includes(prioridade)) {
+  if (prioridade !== undefined && !["baixa", "media", "alta"].includes(prioridade)) {
     throw new DadosTarefaInvalidos("Prioridade inválida");
   }
 
+  if (concluida !== undefined && typeof concluida !== "boolean") {
+    throw new DadosTarefaInvalidos("O campo concluida deve ser booleano");
+  }
+}
+
+export function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
+  const tituloValidado = validarTitulo(titulo);
+  validarCampos({ descricao, prioridade });
+
   return tarefaRepository.criar({
-    titulo: titulo.trim(), descricao, prioridade, concluida: false,
+    titulo: tituloValidado, descricao, prioridade, concluida: false,
   });
+}
+
+export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }) {
+  const numeroId = validarId(id);
+  validarCampos({ descricao, prioridade, concluida });
+
+  const campos = Object.fromEntries(
+    Object.entries({
+      titulo: titulo === undefined ? undefined : validarTitulo(titulo),
+      descricao,
+      prioridade,
+      concluida,
+    }).filter(([, valor]) => valor !== undefined),
+  );
+
+  if (Object.keys(campos).length === 0) {
+    throw new DadosTarefaInvalidos("Informe ao menos um campo para atualizar");
+  }
+
+  return tarefaRepository.atualizar(numeroId, campos);
 }
 
 export async function obterTarefa() {

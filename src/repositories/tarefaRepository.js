@@ -5,18 +5,34 @@ import { randomUUID } from "node:crypto";
 const caminhoArquivo = path.join(process.cwd(), "data", "tarefa.json");
 let ultimaGravacao = Promise.resolve();
 
+function enfileirarGravacao(operacao) {
+  const gravacao = ultimaGravacao.then(operacao);
+  // Uma falha de gravação não impede as próximas operações.
+  ultimaGravacao = gravacao.catch(() => {});
+  return gravacao;
+}
+
 export function criar(tarefa) {
-  const gravacao = ultimaGravacao.then(async () => {
+  return enfileirarGravacao(async () => {
     const tarefas = await ler();
     const maiorId = tarefas.reduce((maior, item) => Math.max(maior, item.id), 0);
     const novaTarefa = { id: maiorId + 1, ...tarefa };
     await salvar([...tarefas, novaTarefa]);
     return novaTarefa;
   });
+}
 
-  // Uma falha de gravação não impede os próximos cadastros.
-  ultimaGravacao = gravacao.catch(() => {});
-  return gravacao;
+export function atualizar(id, campos) {
+  return enfileirarGravacao(async () => {
+    const tarefas = await ler();
+    const indice = tarefas.findIndex((tarefa) => tarefa.id === id);
+    if (indice === -1) return null;
+
+    const tarefa = { ...tarefas[indice], ...campos };
+    tarefas[indice] = tarefa;
+    await salvar(tarefas);
+    return tarefa;
+  });
 }
 
 export async function buscarPorId(id) {

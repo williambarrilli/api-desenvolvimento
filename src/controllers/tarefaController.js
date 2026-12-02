@@ -32,6 +32,24 @@ export async function buscarTarefaPorId(request, response) {
   }
 }
 
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {});
+    if (tarefa === null) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao atualizar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
 export async function obterTarefa(request, response) {
   try {
     const tarefa = await tarefaLogic.obterTarefa();
