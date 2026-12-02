@@ -35,7 +35,7 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
+    if (error.status === 400) {
       return response.status(400).json({ mensagem: error.message });
     }
 
