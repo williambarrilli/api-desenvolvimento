@@ -27,6 +27,7 @@ export function criar(tarefa) {
     descricao: tarefa.descricao ?? null,
     prioridade: tarefa.prioridade ?? null,
     concluida: tarefa.concluida ?? false,
+    usuarioId: tarefa.usuarioId ?? null,
   };
 
   tarefas.push(novaTarefa);

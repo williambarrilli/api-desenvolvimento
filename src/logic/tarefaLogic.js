@@ -1,5 +1,6 @@
 import { Tarefa } from "../models/tarefa.js";
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -97,6 +98,16 @@ export function obterResumo() {
 export function cadastrarTarefa(body) {
   const novaTarefa = new Tarefa(body);
 
+  if (!Number.isInteger(body.usuarioId) || body.usuarioId <= 0) {
+    throw new Error("O campo usuarioId é obrigatório e deve ser um número inteiro positivo");
+  }
+
+  if (!usuarioRepository.buscarPorId(body.usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
+
   const duplicada = tarefaRepository
     .listar()
     .some((tarefa) => tarefa.titulo.trim().toLowerCase() === novaTarefa.titulo.toLowerCase());
@@ -107,5 +118,5 @@ export function cadastrarTarefa(body) {
     throw erro;
   }
 
-  return tarefaRepository.criar(novaTarefa);
+  return tarefaRepository.criar({ ...novaTarefa, usuarioId: body.usuarioId });
 }
