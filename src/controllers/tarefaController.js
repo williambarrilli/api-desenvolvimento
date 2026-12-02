@@ -1,4 +1,5 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
+import { ErroValidacaoTarefa } from "../models/tarefa.js";
 
 
 export async function obterTarefa(request, response) {
@@ -44,5 +45,25 @@ export async function cadastrarTarefa(request, response) {
     return response.status(500).json({
       mensagem: "Erro interno do servidor",
     });
+  }
+}
+
+export function atualizarTarefa(request, response) {
+  try {
+    const id = Number(request.params.id);
+    const tarefa = tarefaLogic.atualizarTarefa(id, request.body);
+
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error instanceof ErroValidacaoTarefa) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao atualizar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }

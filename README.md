@@ -84,6 +84,20 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### `PATCH /tarefas/:id`
+
+Atualiza os campos enviados e retorna a tarefa atualizada com HTTP 200.
+O corpo aceita `titulo` (texto não vazio), `descricao` (texto), `prioridade`
+(`baixa`, `media` ou `alta`) e `concluida` (booleano, inclusive `false`).
+Campos omitidos mantêm o valor atual. A resposta usa HTTP 400 para dados
+inválidos e HTTP 404 quando a tarefa não existe.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/2 \
+  -H 'Content-Type: application/json' \
+  -d '{"concluida":false}'
+```
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -108,7 +122,6 @@ npm run exemplo
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `POST /tarefas` para cadastrar uma tarefa.
-- Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
