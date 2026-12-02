@@ -46,3 +46,18 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export function removerTarefa(request, response) {
+  try {
+    const tarefa = tarefaLogic.removerTarefa(request.params.id);
+
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    console.error("Erro ao remover tarefa: " + error.message);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
