@@ -8,6 +8,30 @@ export async function obterTarefa() {
 
 }
 
+function criarErro(mensagem, status) {
+  const erro = new Error(mensagem);
+  erro.status = status;
+
+  return erro;
+}
+
+export async function buscarTarefaPorId(idInformado) {
+  const id = Number(idInformado);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw criarErro("ID de tarefa inválido", 400);
+  }
+
+  const tarefas = await tarefaRepository.ler();
+  const tarefa = tarefas.find((item) => item.id === id);
+
+  if (!tarefa) {
+    throw criarErro("Tarefa não encontrada", 404);
+  }
+
+  return tarefa;
+}
+
 export async function criarTarefa(novaTarefa) {
   try {
 

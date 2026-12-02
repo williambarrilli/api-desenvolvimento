@@ -14,6 +14,24 @@ export async function obterTarefa(request, response) {
   }
 }
 
+export async function buscarTarefaPorId(request, response) {
+  try {
+    const tarefa = await tarefaLogic.buscarTarefaPorId(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status) {
+      return response.status(error.status).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao buscar tarefa: ${error.message}`);
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
+
 export async function criarTarefa(request, response) {
   try {
     const tarefa = await tarefaLogic.criarTarefa(request.body);
