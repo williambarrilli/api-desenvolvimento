@@ -16,14 +16,18 @@ export async function obterTarefa(request, response) {
 }
 
 export async function listarTarefas(request, response) {
-  const { concluida } = request.query;
+  const { concluida, prioridade } = request.query;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     return response.status(400).json({ mensagem: "O parâmetro concluida deve ser true ou false" });
   }
 
+  if (prioridade !== undefined && !["baixa", "media", "alta"].includes(prioridade)) {
+    return response.status(400).json({ mensagem: "O parâmetro prioridade deve ser baixa, media ou alta" });
+  }
+
   try {
-    const tarefas = await tarefaLogic.listarTarefas(concluida);
+    const tarefas = await tarefaLogic.listarTarefas(concluida, prioridade);
 
     return response.status(200).json(tarefas);
   } catch (error) {
