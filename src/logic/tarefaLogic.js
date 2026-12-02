@@ -8,7 +8,7 @@ function listarTarefas() {
 }
 
 function criarTarefa(dados) {
-  // ... seu código atual, sem mudar nada ...
+  
 }
 
 module.exports = { listarTarefas, criarTarefa, ErroValidacao };
