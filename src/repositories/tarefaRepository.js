@@ -82,3 +82,22 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function contarTarefasDoUsuario(id) {
+  return db.prepare(
+    `
+    SELECT
+      usuarios.id AS usuarioId,
+      COUNT(tarefas.id) AS total,
+      COUNT(*) FILTER (WHERE tarefas.concluida = 1) AS concluidas,
+      COUNT(*) FILTER (WHERE tarefas.concluida = 0) AS pendentes,
+      COUNT(*) FILTER (WHERE tarefas.prioridade = 'baixa') AS baixa,
+      COUNT(*) FILTER (WHERE tarefas.prioridade = 'media') AS media,
+      COUNT(*) FILTER (WHERE tarefas.prioridade = 'alta') AS alta
+    FROM usuarios
+    LEFT JOIN tarefas ON tarefas.usuarioId = usuarios.id
+    WHERE usuarios.id = ?
+    GROUP BY usuarios.id
+    `,
+  ).get(id);
+}
