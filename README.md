@@ -75,6 +75,20 @@ Teste com:
 curl http://localhost:3000/
 ```
 
+### `GET /tarefas/:id`
+
+Retorna uma tarefa específica pelo identificador. A consulta não altera o arquivo.
+
+| Situação | Status | Resposta |
+| --- | --- | --- |
+| Tarefa encontrada | 200 | Objeto JSON da tarefa |
+| ID que não é inteiro positivo (`abc`, `0`, `-1`, `1.5`) | 400 | `{ "mensagem": "ID de tarefa inválido" }` |
+| ID válido sem tarefa correspondente | 404 | `{ "mensagem": "Tarefa não encontrada" }` |
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
 ## Organização do código
 
 - `src/server.js`: configura o Express e registra a rota.
