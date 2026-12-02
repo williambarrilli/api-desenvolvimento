@@ -16,7 +16,7 @@ export async function obterTarefa(request, response) {
 }
 
 export async function listarTarefas(request, response) {
-  const { concluida, prioridade } = request.query;
+  const { concluida, prioridade, busca } = request.query;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     return response.status(400).json({ mensagem: "O parâmetro concluida deve ser true ou false" });
@@ -27,7 +27,7 @@ export async function listarTarefas(request, response) {
   }
 
   try {
-    const tarefas = await tarefaLogic.listarTarefas(concluida, prioridade);
+    const tarefas = await tarefaLogic.listarTarefas(concluida, prioridade, busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {
