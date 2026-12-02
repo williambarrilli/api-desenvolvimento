@@ -9,6 +9,10 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+export function buscarTarefa(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
