@@ -11,4 +11,4 @@ function criarTarefa(dados) {
   
 }
 
-module.exports = { listarTarefas, criarTarefa, ErroValidacao };
+module.exports = { listarTarefas, criarTarefa, ErroValidacao }
