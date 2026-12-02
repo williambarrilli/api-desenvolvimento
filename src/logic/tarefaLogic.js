@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/tarefa.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -9,12 +10,10 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
+// O model valida os dados antes de salvar no banco.
 export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
-  }
-  return tarefaRepository.criar(novaTarefa);
+  const tarefa = new Tarefa(body);
+
+  return tarefaRepository.criar(tarefa);
 }
