@@ -1,10 +1,10 @@
 # API de desenvolvimento
 
 API em Express para os alunos praticarem desenvolvimento por User Stories.
-O projeto usa SQLite e mantém o fluxo em camadas:
+O projeto usa um arquivo JSON e mantém o fluxo em camadas.
 
 ```text
-server -> controller -> logic -> repository -> data/banco.db
+server -> controller -> logic -> repository -> data/tarefa.json
 ```
 
 ## Fluxo visual
@@ -15,24 +15,21 @@ flowchart LR
     servidor --> controller["Controller"]
     controller --> logic["Logic"]
     logic --> repository["Repository"]
-    repository <-->|"SQL"| banco[("data/banco.db")]
+    repository <-->|"JSON"| arquivo[("data/tarefa.json")]
+    repository <-->|"JSON"| usuarios[("data/usuarios.json")]
 ```
 
 O controller traduz HTTP, a logic coordena o caso de uso e o repository
-executa os comandos SQL. Cada camada tem uma responsabilidade clara.
+lê e grava o arquivo de tarefas.
 
 ## Pré-requisito
 
-O projeto usa o módulo `node:sqlite`, disponível no Node.js **22.13 ou
-superior**.
+Use Node.js **22.13 ou superior**.
 
 ```bash
 node --version
 npm install
 ```
-
-Ao iniciar, o Node pode mostrar um aviso `ExperimentalWarning` sobre SQLite.
-Esse aviso é esperado e não impede a execução.
 
 ## Como executar
 
@@ -54,23 +51,17 @@ npm run lint
 
 A API ficará disponível em `http://localhost:3000`.
 
-## Banco de dados
+## Arquivo de tarefas
 
-O arquivo `data/banco.sql` cria as tabelas e os dados iniciais. A conexão
-(`src/database/conexao.js`) executa esse script sempre que a API inicia.
-
-- `CREATE TABLE IF NOT EXISTS` não recria tabelas existentes.
-- `INSERT OR IGNORE` não duplica os dados iniciais.
-- `data/banco.db` é criado automaticamente e não deve ser versionado.
-
-Para voltar aos dados iniciais, pare a API, remova `data/banco.db` e inicie
-novamente.
+O arquivo `data/tarefa.json` guarda as tarefas como um array JSON. O repository
+também lê arquivos antigos que contêm uma única tarefa como objeto e os converte
+ao gravar.
 
 ## Endpoints de exemplo
 
 ### `GET /`
 
-Retorna a primeira tarefa do banco:
+Retorna a tarefa de ID 1.
 
 ```bash
 curl http://localhost:3000/
@@ -78,11 +69,26 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Retorna HTTP 200 com todas as tarefas gravadas. Se a lista estiver vazia ou o
+arquivo estiver ausente, retorna `[]`.
 
 ```bash
 curl http://localhost:3000/tarefas
 ```
+
+### `POST /usuarios`
+
+Cria um usuário a partir de `nome` e `email` e devolve o cadastro com HTTP 201.
+
+### `GET /usuarios/:id`
+
+Consulta `data/usuarios.json` e devolve o cadastro com HTTP 200 quando existir.
+
+### `DELETE /usuarios/:id`
+
+Remove um usuário sem tarefas vinculadas e devolve o cadastro removido com
+HTTP 200. Um usuário com tarefas recebe HTTP 409 e o cadastro é preservado.
+Um ID inválido retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
 
 ## Exemplo direto do repository
 
@@ -98,11 +104,12 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
-- `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
-- `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
+- `src/models/tarefa.js`: valida os dados da tarefa.
+- `src/repositories/tarefaRepository.js`: lê e grava o JSON no CRUD de tarefas.
+- `src/repositories/usuarioRepository.js`: lê e grava os cadastros no JSON.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
-- `data/banco.sql`: define tabelas e dados iniciais.
+- `data/tarefa.json`: guarda as tarefas.
+- `data/usuarios.json`: guarda os usuários.
 
 ## Sugestões de atividades
 
@@ -110,6 +117,5 @@ npm run exemplo
 - Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
-- Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtros por conclusão, prioridade ou usuário.
