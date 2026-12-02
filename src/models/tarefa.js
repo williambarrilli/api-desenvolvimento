@@ -13,11 +13,19 @@ export class Tarefa {
       throw new Error("O campo titulo é obrigatório");
     }
 
+    if (typeof descricao !== "string") {
+      throw new Error("O campo descricao deve ser um texto");
+    }
+
     const prioridades = ["baixa", "media", "alta"];
     if (!prioridades.includes(prioridade)) {
       throw new Error(
         `O campo prioridade deve ser: ${prioridades.join(", ")}`,
       );
+    }
+
+    if (typeof concluida !== "boolean") {
+      throw new Error("O campo concluida deve ser true ou false");
     }
 
     this.id = id;
