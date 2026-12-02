@@ -20,5 +20,5 @@ export function listarComFiltros({ concluida, prioridade }) {
     )
     .all(valorConcluida, valorConcluida, valorPrioridade, valorPrioridade);
 
-  return tarefas.map(mapearTarefa);
+  return tarefas.map(mapearTarefa)
 }
