@@ -92,6 +92,12 @@ export async function concluirTarefa(request, response) {
   return response.status(200).json(tarefa);
 }
 
+export async function obterResumo(request, response) {
+  const resumo = await tarefaLogic.obterResumo();
+
+  return response.status(200).json(resumo);
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});

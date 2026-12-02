@@ -78,6 +78,22 @@ export function concluirTarefa(id) {
   return tarefaRepository.atualizar(id, { concluida: true });
 }
 
+export function obterResumo() {
+  const tarefas = tarefaRepository.listar();
+  const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
+
+  return {
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade: {
+      baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+      media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+      alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+    },
+  };
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa = new Tarefa(body);
 
