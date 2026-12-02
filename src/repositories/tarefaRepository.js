@@ -82,3 +82,9 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function existeTarefaDoUsuario(usuarioId) {
+  const tarefa = db.prepare("SELECT 1 FROM tarefas WHERE usuarioId = ? LIMIT 1").get(usuarioId);
+
+  return tarefa !== undefined;
+}
