@@ -2,6 +2,8 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
+db.function("normalizar_titulo", (titulo) => titulo.trim().toLowerCase());
+
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -26,6 +28,27 @@ export function buscarPorId(id) {
   const tarefa = db.prepare("SELECT * FROM tarefas WHERE id = ?").get(id);
 
   return mapearTarefa(tarefa);
+}
+
+export function existeTitulo(titulo) {
+  const tarefa = db
+    .prepare("SELECT 1 FROM tarefas WHERE normalizar_titulo(titulo) = normalizar_titulo(?) LIMIT 1")
+    .get(titulo);
+
+  return tarefa !== undefined;
+}
+
+export function emTransacao(operacao) {
+  db.exec("BEGIN IMMEDIATE");
+
+  try {
+    const resultado = operacao();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 // Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.

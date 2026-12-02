@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/tarefa.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -9,12 +10,29 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
+export class ErroDadosTarefa extends Error {}
+
 export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+  let tarefa;
+
+  try {
+    tarefa = new Tarefa(body);
+  } catch (error) {
+    throw new ErroDadosTarefa(error.message);
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  if (tarefa.descricao !== null && typeof tarefa.descricao !== "string") {
+    throw new ErroDadosTarefa("O campo descricao deve ser um texto");
+  }
+
+  if (typeof tarefa.concluida !== "boolean") {
+    throw new ErroDadosTarefa("O campo concluida deve ser um booleano");
+  }
+
+  return tarefaRepository.emTransacao(() => {
+    if (tarefaRepository.existeTitulo(tarefa.titulo)) return null;
+
+    return tarefaRepository.criar(tarefa);
+  });
 }

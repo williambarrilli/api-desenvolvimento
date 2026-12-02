@@ -33,9 +33,13 @@ export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
 
+    if (!novaTarefa) {
+      return response.status(409).json({ mensagem: "Já existe uma tarefa com esse título" });
+    }
+
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
+    if (error instanceof tarefaLogic.ErroDadosTarefa) {
       return response.status(400).json({ mensagem: error.message });
     }
 
