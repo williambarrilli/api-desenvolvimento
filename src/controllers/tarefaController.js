@@ -17,7 +17,13 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const { usuarioId } = request.query;
+
+    if (usuarioId !== undefined && (typeof usuarioId !== "string" || !/^0*[1-9]\d*$/.test(usuarioId))) {
+      return response.status(400).json({ mensagem: "O campo usuarioId deve ser um inteiro positivo" });
+    }
+
+    const tarefas = await tarefaLogic.listarTarefas(usuarioId);
 
     return response.status(200).json(tarefas);
   } catch (error) {

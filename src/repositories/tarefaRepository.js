@@ -14,8 +14,10 @@ function mapearTarefa(linha) {
 }
 
 // Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+export function listar(usuarioId) {
+  const tarefas = usuarioId === undefined
+    ? db.prepare("SELECT * FROM tarefas ORDER BY id").all()
+    : db.prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id").all(usuarioId);
 
   return tarefas.map(mapearTarefa);
 }
