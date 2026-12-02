@@ -149,12 +149,17 @@ inexistente retorna HTTP 404.
 
 ### `PATCH /tarefas/:id`
 
-Atualiza o `titulo` enviado no corpo JSON e retorna HTTP 200 com a tarefa.
-Os demais campos são preservados. Um ID ou título inválido retorna HTTP 400.
+Atualiza os campos enviados no corpo JSON e retorna HTTP 200 com a tarefa.
+Envie ao menos um campo entre `titulo`, `descricao`, `prioridade` e
+`concluida`. Campos omitidos são preservados. Dados inválidos retornam HTTP 400.
 Uma tarefa inexistente retorna HTTP 404. Se outra tarefa já tiver o título,
 ignorando espaços nas extremidades e diferenças entre maiúsculas e minúsculas,
 retorna HTTP 409 e preserva a tarefa original. Manter o próprio título retorna
 HTTP 200.
+
+Se a tarefa já estiver concluída, trocar a prioridade retorna HTTP 409 sem
+salvar nenhuma alteração da requisição. Reenviar a mesma prioridade ou editar
+outros campos continua permitido.
 
 ### `PATCH /tarefas/:id/usuario`
 

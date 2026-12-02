@@ -112,20 +112,33 @@ export function criar(tarefa, tituloNormalizado = null) {
     : buscarPorId(Number(resultado.lastInsertRowid));
 }
 
-export function atualizarTitulo(id, titulo, tituloNormalizado) {
+export function atualizarParcial(id, { titulo, tituloNormalizado, descricao, prioridade, concluida }) {
   const tarefa = db.prepare(
     `
     UPDATE tarefas
-    SET titulo = $titulo
+    SET titulo = COALESCE($titulo, titulo),
+        descricao = CASE WHEN $alterarDescricao THEN $descricao ELSE descricao END,
+        prioridade = CASE WHEN $alterarPrioridade THEN $prioridade ELSE prioridade END,
+        concluida = COALESCE($concluida, concluida)
     WHERE id = $id
-      AND NOT EXISTS (
+      AND (NOT $alterarPrioridade OR concluida = 0 OR prioridade IS $prioridade)
+      AND ($tituloNormalizado IS NULL OR NOT EXISTS (
         SELECT 1 FROM tarefas
         WHERE id <> $id
           AND minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
-      )
+      ))
     RETURNING *
     `,
-  ).get({ $id: id, $titulo: titulo, $tituloNormalizado: tituloNormalizado });
+  ).get({
+    $id: id,
+    $titulo: titulo ?? null,
+    $tituloNormalizado: tituloNormalizado,
+    $alterarDescricao: Number(descricao !== undefined),
+    $descricao: descricao ?? null,
+    $alterarPrioridade: Number(prioridade !== undefined),
+    $prioridade: prioridade ?? null,
+    $concluida: concluida === undefined ? null : Number(concluida),
+  });
 
   return mapearTarefa(tarefa);
 }
