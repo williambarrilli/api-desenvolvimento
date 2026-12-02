@@ -18,3 +18,13 @@ export function cadastrarTarefa(body) {
   }
   return tarefaRepository.criar(novaTarefa);
 }
+
+export class ErroUsuarioId extends Error {}
+
+export function transferirTarefa(tarefaId, usuarioId) {
+  if (!Number.isSafeInteger(usuarioId) || usuarioId < 1) {
+    throw new ErroUsuarioId("O campo usuarioId deve ser um inteiro positivo");
+  }
+
+  return tarefaRepository.transferirParaUsuario(tarefaId, usuarioId);
+}
