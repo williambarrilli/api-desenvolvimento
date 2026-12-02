@@ -18,3 +18,9 @@ export function cadastrarTarefa(body) {
   }
   return tarefaRepository.criar(novaTarefa);
 }
+
+export function removerTarefa(id) {
+  if (!/^\d+$/.test(id)) return null;
+
+  return tarefaRepository.removerComDados(id);
+}

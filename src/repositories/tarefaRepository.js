@@ -82,3 +82,18 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function removerComDados(id) {
+  db.exec("BEGIN IMMEDIATE");
+
+  try {
+    const tarefa = buscarPorId(id);
+    const removida = tarefa && remover(id);
+
+    db.exec("COMMIT");
+    return removida ? tarefa : null;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
