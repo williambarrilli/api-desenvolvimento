@@ -29,6 +29,49 @@ export async function listarTarefas(request, response) {
   }
 }
 
+export async function buscarTarefa(request, response) {
+  const id = Number(request.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({ mensagem: "ID inválido" });
+  }
+
+  const tarefa = await tarefaLogic.buscarTarefa(id);
+
+  if (!tarefa) {
+    return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+  }
+
+  return response.status(200).json(tarefa);
+}
+
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.atualizarTarefa(
+      Number(request.params.id),
+      request.body ?? {},
+    );
+
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(400).json({ mensagem: error.message });
+  }
+}
+
+export async function removerTarefa(request, response) {
+  const tarefa = await tarefaLogic.removerTarefa(Number(request.params.id));
+
+  if (!tarefa) {
+    return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+  }
+
+  return response.status(200).json(tarefa);
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
