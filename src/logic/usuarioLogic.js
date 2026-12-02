@@ -35,7 +35,7 @@ export function listarTarefasDoUsuario(idInformado) {
 export function obterResumoDoUsuario(idInformado) {
   const usuario = buscarUsuario(idInformado);
 
-  return tarefaRepository.resumoPorUsuario(usuario.id);
+  return { usuarioId: usuario.id, ...tarefaRepository.resumoPorUsuario(usuario.id) };
 }
 
 export function removerUsuario(idInformado) {
