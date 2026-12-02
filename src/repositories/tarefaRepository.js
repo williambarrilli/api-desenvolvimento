@@ -20,6 +20,21 @@ export function listar() {
   return tarefas.map(mapearTarefa);
 }
 
+export function contarTarefas() {
+  return db.prepare(
+    `
+    SELECT
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE concluida = 1) AS concluidas,
+      COUNT(*) FILTER (WHERE concluida = 0) AS pendentes,
+      COUNT(*) FILTER (WHERE prioridade = 'baixa') AS baixa,
+      COUNT(*) FILTER (WHERE prioridade = 'media') AS media,
+      COUNT(*) FILTER (WHERE prioridade = 'alta') AS alta
+    FROM tarefas
+    `,
+  ).get();
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
