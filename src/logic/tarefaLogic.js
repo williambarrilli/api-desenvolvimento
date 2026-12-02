@@ -1,3 +1,4 @@
+import { Tarefa } from "../models/tarefa.js";
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
@@ -78,11 +79,17 @@ export function concluirTarefa(id) {
 }
 
 export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+  const novaTarefa = new Tarefa(body);
+
+  const duplicada = tarefaRepository
+    .listar()
+    .some((tarefa) => tarefa.titulo.trim().toLowerCase() === novaTarefa.titulo.toLowerCase());
+
+  if (duplicada) {
+    const erro = new Error("Já existe uma tarefa com esse título");
+    erro.status = 409;
+    throw erro;
   }
+
   return tarefaRepository.criar(novaTarefa);
 }

@@ -10,7 +10,7 @@ app.use((request, response, next) => {
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader(
     "Access-Control-Allow-Methods",
-    "GET,PATCH,DELETE,OPTIONS",
+    "GET,POST,PATCH,DELETE,OPTIONS",
   );
   response.setHeader(
     "Access-Control-Allow-Headers",
@@ -28,6 +28,7 @@ app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
 app.get("/tarefas", tarefaController.listarTarefas);
+app.post("/tarefas", tarefaController.cadastrarTarefa);
 app.get("/tarefas/:id", tarefaController.buscarTarefa);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 app.delete("/tarefas/:id", tarefaController.removerTarefa);
