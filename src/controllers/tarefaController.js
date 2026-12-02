@@ -15,7 +15,7 @@ function criar(req, res) {
       responder(res, 201, tarefa);
     } catch (erro) {
       if (erro instanceof SyntaxError || erro instanceof logic.ErroValidacao) {
-        return responder(res, 400, { erro: erro.message });
+        return responder(res, 400, { erro: erro.message })
       }
       responder(res, 500, { erro: 'Erro interno' });
     }
