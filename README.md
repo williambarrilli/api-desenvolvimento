@@ -84,6 +84,19 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### `GET /tarefas/:id`
+
+Retorna a tarefa com HTTP 200. Um ID inválido retorna HTTP 400 e uma tarefa
+inexistente retorna HTTP 404.
+
+### `PATCH /tarefas/:id`
+
+Atualiza os campos enviados e retorna HTTP 200 com o registro atualizado.
+Entradas inválidas retornam HTTP 400 e uma tarefa inexistente retorna HTTP 404.
+Ao renomear, o servidor ignora espaços das pontas e diferenças entre maiúsculas
+e minúsculas na comparação. Se o novo título pertencer a outra tarefa, retorna
+HTTP 409 e preserva o registro.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -98,7 +111,7 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/tarefa.js`: valida os dados da tarefa e normaliza títulos para comparação.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
@@ -106,9 +119,7 @@ npm run exemplo
 
 ## Sugestões de atividades
 
-- Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `POST /tarefas` para cadastrar uma tarefa.
-- Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
