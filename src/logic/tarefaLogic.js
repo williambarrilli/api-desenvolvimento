@@ -6,9 +6,67 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+export function listarTarefas(concluida) {
+  const tarefas = tarefaRepository.listar();
+
+  if (concluida === undefined) {
+    return tarefas;
+  }
+
+  return tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
 }
+export function buscarTarefa(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
+export function atualizarTarefa(id, body) {
+  const dados = {};
+
+  if (body.titulo !== undefined) {
+    if (typeof body.titulo !== "string" || body.titulo.trim() === "") {
+      throw new Error("O campo titulo deve ser um texto não vazio");
+    }
+    dados.titulo = body.titulo.trim();
+  }
+
+  if (body.descricao !== undefined) {
+    if (typeof body.descricao !== "string") {
+      throw new Error("O campo descricao deve ser um texto");
+    }
+    dados.descricao = body.descricao;
+  }
+
+  if (body.prioridade !== undefined) {
+    if (!["baixa", "media", "alta"].includes(body.prioridade)) {
+      throw new Error("O campo prioridade deve ser baixa, media ou alta");
+    }
+    dados.prioridade = body.prioridade;
+  }
+
+  if (body.concluida !== undefined) {
+    if (typeof body.concluida !== "boolean") {
+      throw new Error("O campo concluida deve ser true ou false");
+    }
+    dados.concluida = body.concluida;
+  }
+
+  return tarefaRepository.atualizar(id, dados);
+}
+
+export function removerTarefa(id) {
+  const tarefa = tarefaRepository.buscarPorId(id);
+
+  if (tarefa) {
+    tarefaRepository.remover(id);
+  }
+
+  return tarefa;
+}
+
+export function concluirTarefa(id) {
+  return tarefaRepository.atualizar(id, { concluida: true });
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
