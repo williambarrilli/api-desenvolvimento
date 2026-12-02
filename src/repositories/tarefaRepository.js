@@ -4,6 +4,7 @@ import db from "../database/conexao.js";
 
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
+
 function mapearTarefa(linha) {
   if (!linha) return null;
 
@@ -58,6 +59,7 @@ export function atualizar(id, tarefa) {
   // A leitura anterior mantém compatibilidade com atualizações parciais.
   const dados = { ...tarefaAtual, ...tarefa };
 
+  //teste
   db.prepare(
     `
     UPDATE tarefas

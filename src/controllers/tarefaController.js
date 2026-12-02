@@ -15,6 +15,7 @@ export async function obterTarefa(request, response) {
   }
 }
 
+
 export async function listarTarefas(request, response) {
   try {
     const tarefas = await tarefaLogic.listarTarefas();
@@ -29,9 +30,9 @@ export async function listarTarefas(request, response) {
   }
 }
 
-export async function cadastrarTarefa(request, response) {
+export async function criarTarefa(request, response) {
   try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+    const novaTarefa = await tarefaLogic.criarTarefa(request.body ?? {});
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
@@ -44,5 +45,25 @@ export async function cadastrarTarefa(request, response) {
     return response.status(500).json({
       mensagem: "Erro interno do servidor",
     });
+  }
+}
+
+export async function obterTarefaPorId(id) {
+  try {
+    const tarefa = await tarefaLogic.obterTarefaPorId(id);
+    return tarefa;
+  } catch (error) {
+    console.error(`Erro ao obter tarefa por ID: ${error.message}`);
+    throw error;
+  }
+}
+
+export async function atualizarTarefa(id, body) {
+  try {
+    const tarefaAtualizada = await tarefaLogic.atualizarTarefa(id, body);
+    return tarefaAtualizada;
+  } catch (error) {
+    console.error(`Erro ao atualizar tarefa: ${error.message}`);
+    throw error;
   }
 }
