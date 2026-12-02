@@ -3,6 +3,7 @@
 import db from "../database/conexao.js";
 
 db.function("normalizar_titulo", (titulo) => titulo.trim().toLowerCase());
+db.function("titulo_minusculo", (titulo) => titulo.toLowerCase());
 
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
@@ -16,8 +17,12 @@ function mapearTarefa(linha) {
 }
 
 // Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+export function listar(busca) {
+  const tarefas = busca === undefined
+    ? db.prepare("SELECT * FROM tarefas ORDER BY id").all()
+    : db
+        .prepare("SELECT * FROM tarefas WHERE instr(titulo_minusculo(titulo), ?) > 0 ORDER BY id")
+        .all(String(busca).toLowerCase());
 
   return tarefas.map(mapearTarefa);
 }
