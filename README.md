@@ -84,6 +84,14 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### `POST /tarefas`
+
+Cria uma tarefa e retorna HTTP 201 com o registro criado. Envie `titulo` no JSON.
+Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+A descrição é salva sem os espaços das pontas e vira `null` quando omitida
+ou vazia. Se for enviada, deve ser um texto de até 200 caracteres após essa
+remoção de espaços. Entradas inválidas retornam HTTP 400.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -98,7 +106,7 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/tarefa.js`: valida e normaliza os dados da tarefa.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
@@ -107,7 +115,6 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
