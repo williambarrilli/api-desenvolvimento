@@ -13,6 +13,15 @@ export class Tarefa {
       throw new Error("O campo titulo é obrigatório");
     }
 
+    const tituloLimpo = titulo.trim();
+    if (/^\p{Decimal_Number}+$/u.test(tituloLimpo)) {
+      throw new Error("O campo titulo não pode conter apenas números");
+    }
+
+    if (typeof descricao !== "string") {
+      throw new Error("O campo descricao deve ser um texto");
+    }
+
     const prioridades = ["baixa", "media", "alta"];
     if (!prioridades.includes(prioridade)) {
       throw new Error(
@@ -20,8 +29,12 @@ export class Tarefa {
       );
     }
 
+    if (typeof concluida !== "boolean") {
+      throw new Error("O campo concluida deve ser true ou false");
+    }
+
     this.id = id;
-    this.titulo = titulo.trim();
+    this.titulo = tituloLimpo;
     this.descricao = descricao;
     this.prioridade = prioridade;
     this.concluida = concluida;
