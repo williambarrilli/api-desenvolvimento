@@ -15,6 +15,10 @@ export function buscarTarefaPorId(id) {
   return tarefaRepository.buscarPorId(validarId(id));
 }
 
+export function removerTarefa(id) {
+  return tarefaRepository.remover(validarId(id));
+}
+
 function validarTitulo(titulo) {
   if (typeof titulo !== "string" || titulo.trim() === "") {
     throw new DadosTarefaInvalidos("O campo titulo é obrigatório");

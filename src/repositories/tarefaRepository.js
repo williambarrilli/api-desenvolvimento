@@ -35,6 +35,18 @@ export function atualizar(id, campos) {
   });
 }
 
+export function remover(id) {
+  return enfileirarGravacao(async () => {
+    const tarefas = await ler();
+    const indice = tarefas.findIndex((tarefa) => tarefa.id === id);
+    if (indice === -1) return null;
+
+    const [tarefa] = tarefas.splice(indice, 1);
+    await salvar(tarefas);
+    return tarefa;
+  });
+}
+
 export async function buscarPorId(id) {
   const tarefas = await ler();
   return tarefas.find((tarefa) => tarefa.id === id) ?? null;

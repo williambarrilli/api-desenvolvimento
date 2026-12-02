@@ -80,6 +80,11 @@ Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e
 preservados. Retorna HTTP 200 com a tarefa atualizada, HTTP 400 para dados
 inválidos ou HTTP 404 quando a tarefa não existe.
 
+### `DELETE /tarefas/:id`
+
+Remove uma tarefa e retorna HTTP 200 com o registro removido. Um ID inválido
+retorna HTTP 400 e uma tarefa inexistente retorna HTTP 404.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:
@@ -114,7 +119,6 @@ O repository recria o arquivo com a tarefa padrão se ele ainda não existir.
 
 - Permitir cadastrar uma tarefa usando `POST`.
 - Permitir alterar uma tarefa usando `PUT` ou `PATCH`.
-- Permitir remover uma tarefa usando `DELETE`.
 - Validar o formato do corpo das requisições.
 - Criar tratamento centralizado de erros. 
 - Adicionar testes automatizados para controller, logic e repository.
