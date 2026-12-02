@@ -82,3 +82,18 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function transferirParaUsuario(tarefaId, usuarioId) {
+  const tarefa = db
+    .prepare(
+      `
+      UPDATE tarefas
+      SET usuarioId = ?
+      WHERE id = ? AND EXISTS (SELECT 1 FROM usuarios WHERE id = ?)
+      RETURNING *
+      `,
+    )
+    .get(usuarioId, tarefaId, usuarioId);
+
+  return mapearTarefa(tarefa);
+}

@@ -46,3 +46,28 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export function transferirTarefa(request, response) {
+  const { id } = request.params;
+
+  if (!/^0*[1-9]\d*$/.test(id)) {
+    return response.status(400).json({ mensagem: "O id da tarefa deve ser um inteiro positivo" });
+  }
+
+  try {
+    const tarefa = tarefaLogic.transferirTarefa(id, request.body?.usuarioId);
+
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa ou usuário não encontrado" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error instanceof tarefaLogic.ErroUsuarioId) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+
+    console.error("Erro ao transferir tarefa: " + error.message);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
