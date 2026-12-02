@@ -28,3 +28,7 @@ export function criar(usuario) {
 
   return novoUsuario;
 }
+
+export function remover(id) {
+  salvar(listar().filter((usuario) => usuario.id !== id));
+}

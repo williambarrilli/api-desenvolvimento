@@ -43,3 +43,19 @@ export async function listarTarefasDoUsuario(request, response) {
 
   return response.status(200).json(tarefas);
 }
+
+export async function removerUsuario(request, response) {
+  const id = Number(request.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({ mensagem: "ID inválido" });
+  }
+
+  try {
+    const usuario = await usuarioLogic.removerUsuario(id);
+
+    return response.status(200).json(usuario);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

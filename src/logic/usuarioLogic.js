@@ -32,3 +32,23 @@ export function criarUsuario(body) {
 export function listarTarefasDoUsuario(id) {
   return tarefaRepository.listar().filter((tarefa) => tarefa.usuarioId === id);
 }
+
+export function removerUsuario(id) {
+  const usuario = usuarioRepository.buscarPorId(id);
+
+  if (!usuario) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
+
+  if (tarefaRepository.listar().some((tarefa) => tarefa.usuarioId === id)) {
+    const erro = new Error("O usuário possui tarefas e não pode ser excluído");
+    erro.status = 409;
+    throw erro;
+  }
+
+  usuarioRepository.remover(id);
+
+  return usuario;
+}
