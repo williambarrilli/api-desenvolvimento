@@ -59,3 +59,21 @@ export async function removerUsuario(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function obterResumoDoUsuario(request, response) {
+  const id = Number(request.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({ mensagem: "ID inválido" });
+  }
+
+  const usuario = await usuarioLogic.buscarUsuario(id);
+
+  if (!usuario) {
+    return response.status(404).json({ mensagem: "Usuário não encontrado" });
+  }
+
+  const resumo = await usuarioLogic.obterResumoDoUsuario(id);
+
+  return response.status(200).json(resumo);
+}

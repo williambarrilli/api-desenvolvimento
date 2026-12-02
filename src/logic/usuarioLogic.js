@@ -52,3 +52,20 @@ export function removerUsuario(id) {
 
   return usuario;
 }
+
+export function obterResumoDoUsuario(id) {
+  const tarefas = listarTarefasDoUsuario(id);
+  const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
+
+  return {
+    usuarioId: id,
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade: {
+      baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+      media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+      alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+    },
+  };
+}
