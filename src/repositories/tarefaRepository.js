@@ -2,6 +2,24 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
+const colunaUsuario = db
+  .prepare("SELECT 1 FROM pragma_table_info(?) WHERE name = ?")
+  .get("tarefas", "usuarioId");
+
+// Bancos existentes conservam as tarefas sem vínculo.
+if (!colunaUsuario) {
+  db.exec("ALTER TABLE tarefas ADD COLUMN usuarioId INTEGER REFERENCES usuarios(id)");
+}
+
+// O lower() nativo do SQLite só converte letras ASCII.
+db.function("minusculas", { deterministic: true }, (texto) =>
+  texto.toLowerCase(),
+);
+
+db.function("remover_espacos_extremos", { deterministic: true }, (texto) =>
+  texto.trim(),
+);
+
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -13,11 +31,49 @@ function mapearTarefa(linha) {
   };
 }
 
-// Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+// Retorna as tarefas ordenadas pelo id, aplicando os filtros informados.
+export function listar(prioridade, busca, usuarioId) {
+  const tarefas = db.prepare(
+    `
+    SELECT * FROM tarefas
+    WHERE ($prioridade IS NULL OR prioridade = $prioridade)
+      AND ($busca IS NULL OR instr(minusculas(titulo), $busca) > 0)
+      AND ($usuarioId IS NULL OR usuarioId = $usuarioId)
+    ORDER BY id
+    `,
+  ).all({
+    $prioridade: prioridade ?? null,
+    $busca: busca?.toLowerCase() ?? null,
+    $usuarioId: usuarioId ?? null,
+  });
 
   return tarefas.map(mapearTarefa);
+}
+
+export function listarPorUsuario(usuarioId) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id")
+    .all(usuarioId);
+
+  return tarefas.map(mapearTarefa);
+}
+
+export function resumir(usuarioId = null) {
+  const { total, concluidas, pendentes, baixa, media, alta } = db.prepare(
+    `
+    SELECT
+      COUNT(*) AS total,
+      COUNT(CASE WHEN concluida = ? THEN 1 END) AS concluidas,
+      COUNT(CASE WHEN concluida = ? THEN 1 END) AS pendentes,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS baixa,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS media,
+      COUNT(CASE WHEN prioridade = ? THEN 1 END) AS alta
+    FROM tarefas
+    WHERE ($usuarioId IS NULL OR usuarioId = $usuarioId)
+    `,
+  ).get({ $usuarioId: usuarioId }, 1, 0, "baixa", "media", "alta");
+
+  return { total, concluidas, pendentes, porPrioridade: { baixa, media, alta } };
 }
 
 // Retorna uma tarefa pelo id ou null quando ela não existe.
@@ -29,23 +85,63 @@ export function buscarPorId(id) {
 }
 
 // Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
-export function criar(tarefa) {
+export function criar(tarefa, tituloNormalizado = null) {
   const resultado = db
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      SELECT ?, ?, ?, ?, ?
+      WHERE $tituloNormalizado IS NULL OR NOT EXISTS (
+        SELECT 1 FROM tarefas
+        WHERE minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
+      )
     `,
     )
     .run(
+      { $tituloNormalizado: tituloNormalizado },
       tarefa.titulo,
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
-  return buscarPorId(Number(resultado.lastInsertRowid));
+  return resultado.changes === 0
+    ? null
+    : buscarPorId(Number(resultado.lastInsertRowid));
+}
+
+export function atualizarTitulo(id, titulo, tituloNormalizado) {
+  const tarefa = db.prepare(
+    `
+    UPDATE tarefas
+    SET titulo = $titulo
+    WHERE id = $id
+      AND NOT EXISTS (
+        SELECT 1 FROM tarefas
+        WHERE id <> $id
+          AND minusculas(remover_espacos_extremos(titulo)) = $tituloNormalizado
+      )
+    RETURNING *
+    `,
+  ).get({ $id: id, $titulo: titulo, $tituloNormalizado: tituloNormalizado });
+
+  return mapearTarefa(tarefa);
+}
+
+export function transferirParaUsuario(id, usuarioId) {
+  const tarefa = db.prepare(
+    `
+    UPDATE tarefas
+    SET usuarioId = $usuarioId
+    WHERE id = $id
+      AND EXISTS (SELECT 1 FROM usuarios WHERE id = $usuarioId)
+    RETURNING *
+    `,
+  ).get({ $id: id, $usuarioId: usuarioId });
+
+  return mapearTarefa(tarefa);
 }
 
 // Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
