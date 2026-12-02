@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 export function buscarUsuario(id) {
   return usuarioRepository.buscarPorId(id);
@@ -26,4 +27,8 @@ export function criarUsuario(body) {
   }
 
   return usuarioRepository.criar({ nome: body.nome.trim(), email });
+}
+
+export function listarTarefasDoUsuario(id) {
+  return tarefaRepository.listar().filter((tarefa) => tarefa.usuarioId === id);
 }
