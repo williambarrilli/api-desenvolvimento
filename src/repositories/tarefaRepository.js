@@ -1,6 +1,9 @@
 // O repository é a única camada que conhece o banco e os comandos SQL.
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
+import { normalizarTitulo } from "../models/tarefa.js";
+
+db.function("normalizar_titulo", normalizarTitulo);
 
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
@@ -28,6 +31,27 @@ export function buscarPorId(id) {
   return mapearTarefa(tarefa);
 }
 
+export function existeOutroTitulo(id, titulo) {
+  const resultado = db.prepare(
+    "SELECT 1 FROM tarefas WHERE id <> ? AND normalizar_titulo(titulo) = ? LIMIT 1",
+  ).get(id, normalizarTitulo(titulo));
+
+  return resultado !== undefined;
+}
+
+export function emTransacao(operacao) {
+  db.exec("BEGIN IMMEDIATE");
+
+  try {
+    const resultado = operacao();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 // Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
 export function criar(tarefa) {
   const resultado = db
@@ -50,30 +74,28 @@ export function criar(tarefa) {
 
 // Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
 export function atualizar(id, tarefa) {
-  const tarefaAtual = buscarPorId(id);
-
-  if (!tarefaAtual) return null;
-
-  // O SQL é fixo: cada ? recebe um valor na mesma ordem dos campos.
-  // A leitura anterior mantém compatibilidade com atualizações parciais.
-  const dados = { ...tarefaAtual, ...tarefa };
-
-  db.prepare(
+  const concluida = tarefa.concluida == null ? null : Number(tarefa.concluida);
+  const atualizada = db.prepare(
     `
     UPDATE tarefas
-    SET titulo = ?, descricao = ?, prioridade = ?, concluida = ?, usuarioId = ?
-    WHERE id = ?
+    SET titulo = COALESCE(:titulo, titulo),
+        descricao = CASE WHEN :enviouDescricao THEN :descricao ELSE descricao END,
+        prioridade = CASE WHEN :enviouPrioridade THEN :prioridade ELSE prioridade END,
+        concluida = COALESCE(:concluida, concluida)
+    WHERE id = :id
+    RETURNING *
   `,
-  ).run(
-    dados.titulo,
-    dados.descricao ?? null,
-    dados.prioridade ?? null,
-    dados.concluida ? 1 : 0,
-    dados.usuarioId ?? null,
+  ).get({
+    titulo: tarefa.titulo ?? null,
+    enviouDescricao: Number(Object.hasOwn(tarefa, "descricao")),
+    descricao: tarefa.descricao ?? null,
+    enviouPrioridade: Number(Object.hasOwn(tarefa, "prioridade")),
+    prioridade: tarefa.prioridade ?? null,
+    concluida,
     id,
-  );
+  });
 
-  return buscarPorId(id);
+  return mapearTarefa(atualizada);
 }
 
 // Remove uma tarefa e informa se alguma linha foi removida.
