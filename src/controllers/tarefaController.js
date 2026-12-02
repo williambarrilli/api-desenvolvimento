@@ -1,5 +1,10 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
 
+function lerId(valor) {
+  const id = Number(valor);
+  if (/\D/.test(valor) || !Number.isSafeInteger(id) || id < 1) return null;
+  return id;
+}
 
 export async function obterTarefa(request, response) {
   try {
@@ -26,6 +31,53 @@ export async function listarTarefas(request, response) {
     return response.status(500).json({
       mensagem: "Erro interno do servidor",
     });
+  }
+}
+
+export function buscarTarefa(request, response) {
+  const id = lerId(request.params.id);
+  if (id === null) {
+    return response.status(400).json({ mensagem: "O id deve ser um inteiro positivo" });
+  }
+
+  try {
+    const tarefa = tarefaLogic.buscarTarefa(id);
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    console.error(`Erro ao buscar tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
+export function transferirTarefa(request, response) {
+  const id = lerId(request.params.id);
+  if (id === null) {
+    return response.status(400).json({ mensagem: "O id da tarefa deve ser um inteiro positivo" });
+  }
+
+  const { usuarioId } = request.body ?? {};
+  if (!Number.isSafeInteger(usuarioId) || usuarioId < 1) {
+    return response.status(400).json({ mensagem: "O campo usuarioId deve ser um inteiro positivo" });
+  }
+
+  try {
+    const tarefa = tarefaLogic.transferirTarefa(id, usuarioId);
+    if (!tarefa) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 404) {
+      return response.status(404).json({ mensagem: error.message });
+    }
+
+    console.error(`Erro ao transferir tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }
 
