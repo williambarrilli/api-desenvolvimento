@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "titulo": "Aprender Express",
+    "descricao": "Implementar a primeira tarefa da API",
+    "prioridade": "media",
+    "concluida": false
+  },
+  {
+    "id": 2,
+    "titulo": "Estudar SQL",
+    "descricao": "Revisar SELECT, INSERT e UPDATE",
+    "prioridade": "alta",
+    "concluida": true
+  },
+  {
+    "id": 3,
+    "titulo": "Migrar o repository",
+    "descricao": "Trocar o arquivo JSON pelo SQLite",
+    "prioridade": "baixa",
+    "concluida": false
+  }
+]
