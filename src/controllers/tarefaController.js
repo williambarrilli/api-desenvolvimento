@@ -15,21 +15,19 @@ export async function obterTarefa(request, response) {
 }
 
 export async function buscarTarefaPorId(request, response) {
-  try {
-    const tarefa = await tarefaLogic.buscarTarefaPorId(request.params.id);
+  const id = Number(request.params.id);
 
-    return response.status(200).json(tarefa);
-  } catch (error) {
-    if (error.status) {
-      return response.status(error.status).json({ mensagem: error.message });
-    }
-
-    console.error(`Erro ao buscar tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({ mensagem: "ID inválido" });
   }
+
+  const tarefa = await tarefaLogic.buscarTarefaPorId(id);
+
+  if (!tarefa) {
+    return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+  }
+
+  return response.status(200).json(tarefa);
 }
 
 export async function criarTarefa(request, response) {
