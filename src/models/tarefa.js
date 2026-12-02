@@ -13,16 +13,31 @@ export class Tarefa {
       throw new Error("O campo titulo é obrigatório");
     }
 
-    const prioridades = ["baixa", "media", "alta"];
-    if (!prioridades.includes(prioridade)) {
-      throw new Error(
-        `O campo prioridade deve ser: ${prioridades.join(", ")}`,
-      );
+    const tituloNormalizado = titulo.trim();
+    if (/^\p{Decimal_Number}+$/u.test(tituloNormalizado)) {
+      throw new Error("O campo titulo não pode conter apenas números");
+    }
+
+    if (typeof descricao !== "string") {
+      throw new Error("O campo descricao deve ser um texto");
+    }
+
+    const descricaoNormalizada = descricao.trim();
+    if ([...descricaoNormalizada].length > 200) {
+      throw new Error("O campo descricao deve ter no máximo 200 caracteres");
+    }
+
+    if (prioridade !== null && !["baixa", "media", "alta"].includes(prioridade)) {
+      throw new Error("Prioridade inválida");
+    }
+
+    if (typeof concluida !== "boolean") {
+      throw new Error("O campo concluida deve ser booleano");
     }
 
     this.id = id;
-    this.titulo = titulo.trim();
-    this.descricao = descricao;
+    this.titulo = tituloNormalizado;
+    this.descricao = descricaoNormalizada || null;
     this.prioridade = prioridade;
     this.concluida = concluida;
   }
