@@ -15,6 +15,7 @@ export async function obterTarefa(request, response) {
   }
 }
 
+
 export async function listarTarefas(request, response) {
   try {
     const tarefas = await tarefaLogic.listarTarefas();
