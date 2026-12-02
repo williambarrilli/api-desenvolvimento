@@ -78,11 +78,125 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Sem filtro, retorna todas as tarefas. Use `prioridade=baixa`,
+`prioridade=media` ou `prioridade=alta` para retornar somente as tarefas
+com a prioridade escolhida. Consultas válidas retornam HTTP 200 e um array
+(vazio quando não há resultados). Um valor inválido retorna HTTP 400.
 
 ```bash
 curl http://localhost:3000/tarefas
+curl "http://localhost:3000/tarefas?prioridade=alta"
 ```
+
+Use `busca` para pesquisar um trecho literal do título sem diferenciar
+maiúsculas de minúsculas. A busca pode ser combinada com a prioridade.
+Uma busca vazia mantém os demais filtros. Repetir o parâmetro `busca`
+retorna HTTP 400.
+
+```bash
+curl "http://localhost:3000/tarefas?busca=SQL"
+curl "http://localhost:3000/tarefas?busca=sql&prioridade=alta"
+```
+
+Use `usuarioId` para listar somente as tarefas vinculadas ao usuário informado.
+O parâmetro pode ser combinado com `prioridade` e `busca`. Informe um inteiro
+positivo dentro do intervalo seguro do JavaScript, uma única vez. Um valor
+inválido ou repetido retorna HTTP 400. Quando não houver tarefas vinculadas
+ao ID informado, a API retorna HTTP 200 com `[]`.
+
+```bash
+curl "http://localhost:3000/tarefas?usuarioId=1&prioridade=alta"
+```
+
+### `GET /tarefas/resumo`
+
+Retorna HTTP 200 com a contagem de tarefas registradas no momento da consulta.
+
+```json
+{
+  "total": 3,
+  "concluidas": 1,
+  "pendentes": 2,
+  "porPrioridade": { "baixa": 1, "media": 1, "alta": 1 }
+}
+```
+
+Tarefas sem prioridade entram no total e na contagem por situação de conclusão.
+Quando o banco estiver vazio, todos os contadores retornam zero.
+
+### `POST /tarefas`
+
+Cria uma tarefa vinculada a um usuário e retorna HTTP 201 com o registro criado,
+incluindo `usuarioId`. Os campos `titulo` e `usuarioId` são obrigatórios.
+Envie `usuarioId` como um número inteiro positivo dentro do intervalo seguro
+do JavaScript. Se o usuário não existir, a API retorna HTTP 404.
+Os campos `descricao`, `prioridade` e `concluida` são opcionais.
+A descrição, quando enviada, deve ser um texto com até 200 caracteres após
+remover os espaços das extremidades. Uma descrição omitida, vazia ou composta
+apenas por espaços é salva como `null`. Valores enviados que não sejam texto
+retornam HTTP 400.
+Se já existir um título igual após ignorar espaços nas extremidades e
+diferenças entre maiúsculas e minúsculas, retorna HTTP 409 e preserva o
+registro original. Dados inválidos retornam HTTP 400.
+
+Títulos compostos apenas por dígitos, após remover os espaços das extremidades,
+retornam HTTP 400.
+
+### `PATCH /tarefas/:id`
+
+Atualiza o `titulo` enviado no corpo JSON e retorna HTTP 200 com a tarefa.
+Os demais campos são preservados. Um ID ou título inválido retorna HTTP 400.
+Uma tarefa inexistente retorna HTTP 404 e um título já usado retorna HTTP 409.
+
+### `PATCH /tarefas/:id/usuario`
+
+Transfere a tarefa para o usuário informado no corpo JSON, por exemplo
+`{"usuarioId": 2}`. Retorna HTTP 200 com a tarefa atualizada e preserva
+todos os demais campos. O ID da tarefa e `usuarioId` devem ser inteiros
+positivos dentro do intervalo seguro do JavaScript. IDs inválidos ou a
+ausência de `usuarioId` retornam HTTP 400. Se a tarefa ou o usuário de
+destino não existir, retorna HTTP 404.
+
+### `GET /usuarios`
+
+Retorna HTTP 200 com todos os usuários cadastrados, ordenados pelo ID.
+Cada item contém apenas `id`, `nome` e `email`. Se não houver usuários,
+retorna um array vazio.
+
+### `GET /usuarios/:id`
+
+Retorna HTTP 200 com `id`, `nome` e `email` do usuário. O ID deve ser um
+inteiro positivo dentro do intervalo seguro do JavaScript. IDs inválidos
+retornam HTTP 400. Um ID válido sem usuário correspondente retorna HTTP 404.
+
+### `GET /usuarios/:id/tarefas`
+
+Retorna HTTP 200 com as tarefas vinculadas ao usuário, ordenadas pelo ID da
+tarefa. Se o usuário existir e não tiver tarefas, retorna um array vazio.
+Um ID inválido retorna HTTP 400. Um ID válido sem usuário correspondente
+retorna HTTP 404.
+
+### `GET /usuarios/:id/resumo`
+
+Retorna HTTP 200 com `total`, `concluidas`, `pendentes` e `porPrioridade`
+(`baixa`, `media` e `alta`), considerando apenas as tarefas do usuário.
+Tarefas sem prioridade entram no total e na contagem por situação de conclusão.
+Para um usuário sem tarefas, todos os contadores são zero. Um ID inválido
+retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
+
+### POST /usuarios
+
+Recebe um objeto JSON com os campos obrigatórios nome e email.
+Retorna HTTP 201 com id gerado pelo SQLite, nome e email.
+Dados inválidos retornam HTTP 400. Um email já cadastrado retorna HTTP 409.
+A comparação ignora espaços nas extremidades e diferenças entre maiúsculas
+e minúsculas. O cadastro original é preservado.
+
+### `DELETE /usuarios/:id`
+
+Exclui um usuário sem tarefas vinculadas e retorna HTTP 200 com seu `id`,
+`nome` e `email`. Se o usuário tiver tarefas vinculadas, retorna HTTP 409.
+Um ID inválido retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
 
 ## Exemplo direto do repository
 
@@ -98,7 +212,7 @@ npm run exemplo
 - `src/server.js`: configura o Express e registra as rotas.
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
-- `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/tarefa.js`: valida os dados da tarefa e normaliza a descrição.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
@@ -107,9 +221,6 @@ npm run exemplo
 ## Sugestões de atividades
 
 - Criar `GET /tarefas/:id` para buscar uma tarefa.
-- Criar `POST /tarefas` para cadastrar uma tarefa.
-- Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
-- Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
-- Criar filtros por conclusão, prioridade ou usuário.
+- Criar filtro por conclusão.
