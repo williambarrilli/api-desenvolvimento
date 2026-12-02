@@ -1,13 +1,19 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
+// Mantém a rota inicial GET / retornando a tarefa de ID 1.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+// A logic coordena a consulta; somente o repository acessa o arquivo.
+export function listarTarefas(busca = "") {
+  const tarefas = tarefaRepository.listar();
+  const termo = busca.trim().toLowerCase();
+  if (termo === "") return tarefas;
+
+  return tarefas.filter((tarefa) =>
+    typeof tarefa.titulo === "string" && tarefa.titulo.toLowerCase().includes(termo),
+  );
 }
 export function cadastrarTarefa(body) {
   const novaTarefa={
