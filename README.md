@@ -80,6 +80,13 @@ Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e
 preservados. Retorna HTTP 200 com a tarefa atualizada, HTTP 400 para dados
 inválidos ou HTTP 404 quando a tarefa não existe.
 
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída e retorna HTTP 200 com o registro atualizado.
+A rota dispensa corpo e preserva os demais campos. Repetir a operação mantém
+a tarefa concluída. Um ID inválido retorna HTTP 400 e uma tarefa inexistente
+retorna HTTP 404.
+
 ### `DELETE /tarefas/:id`
 
 Remove uma tarefa e retorna HTTP 200 com o registro removido. Um ID inválido

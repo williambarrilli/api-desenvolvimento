@@ -32,9 +32,17 @@ export async function buscarTarefaPorId(request, response) {
   }
 }
 
-export async function atualizarTarefa(request, response) {
+export function atualizarTarefa(request, response) {
+  return responderAtualizacao(request.params.id, request.body ?? {}, response);
+}
+
+export function concluirTarefa(request, response) {
+  return responderAtualizacao(request.params.id, { concluida: true }, response);
+}
+
+async function responderAtualizacao(id, campos, response) {
   try {
-    const tarefa = await tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {});
+    const tarefa = await tarefaLogic.atualizarTarefa(id, campos);
     if (tarefa === null) {
       return response.status(404).json({ mensagem: "Tarefa não encontrada" });
     }
