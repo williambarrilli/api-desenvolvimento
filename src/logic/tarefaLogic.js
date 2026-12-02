@@ -8,7 +8,7 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas(concluida, prioridade, busca) {
+export function listarTarefas(concluida, prioridade, busca, usuarioId) {
   let tarefas = tarefaRepository.listar();
 
   if (concluida !== undefined) {
@@ -23,6 +23,10 @@ export function listarTarefas(concluida, prioridade, busca) {
     tarefas = tarefas.filter((tarefa) =>
       tarefa.titulo.toLowerCase().includes(String(busca).toLowerCase()),
     );
+  }
+
+  if (usuarioId !== undefined) {
+    tarefas = tarefas.filter((tarefa) => tarefa.usuarioId === Number(usuarioId));
   }
 
   return tarefas;
