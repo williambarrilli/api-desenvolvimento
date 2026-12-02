@@ -15,3 +15,13 @@ export async function buscarUsuario(request, response) {
 
   return response.status(200).json(usuario);
 }
+
+export async function criarUsuario(request, response) {
+  try {
+    const usuario = await usuarioLogic.criarUsuario(request.body ?? {});
+
+    return response.status(201).json(usuario);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

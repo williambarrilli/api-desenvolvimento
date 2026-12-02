@@ -12,3 +12,19 @@ export function listar() {
 export function buscarPorId(id) {
   return listar().find((usuario) => usuario.id === id) ?? null;
 }
+
+function salvar(usuarios) {
+  fs.writeFileSync(caminhoArquivo, `${JSON.stringify(usuarios, null, 2)}\n`, "utf-8");
+}
+
+export function criar(usuario) {
+  const usuarios = listar();
+  const id = usuarios.length ? Math.max(...usuarios.map((u) => u.id)) + 1 : 1;
+
+  const novoUsuario = { id, nome: usuario.nome, email: usuario.email };
+
+  usuarios.push(novoUsuario);
+  salvar(usuarios);
+
+  return novoUsuario;
+}
