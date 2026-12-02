@@ -17,7 +17,8 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const { busca } = request.query;
+    const tarefas = await tarefaLogic.listarTarefas(busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {

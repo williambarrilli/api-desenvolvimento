@@ -2,6 +2,8 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
+db.function("titulo_minusculo", (titulo) => titulo.toLowerCase());
+
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -14,8 +16,12 @@ function mapearTarefa(linha) {
 }
 
 // Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+export function listar(busca) {
+  const tarefas = busca === undefined
+    ? db.prepare("SELECT * FROM tarefas ORDER BY id").all()
+    : db
+        .prepare("SELECT * FROM tarefas WHERE titulo_minusculo(titulo) = ? ORDER BY id")
+        .all(String(busca).toLowerCase());
 
   return tarefas.map(mapearTarefa);
 }
