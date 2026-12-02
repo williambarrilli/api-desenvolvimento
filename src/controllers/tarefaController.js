@@ -111,3 +111,16 @@ export async function cadastrarTarefa(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function transferirTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.transferirTarefa(
+      Number(request.params.id),
+      request.body?.usuarioId,
+    );
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

@@ -124,3 +124,23 @@ export function cadastrarTarefa(body) {
 
   return tarefaRepository.criar({ ...novaTarefa, usuarioId: body.usuarioId });
 }
+
+export function transferirTarefa(id, usuarioId) {
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw new Error("O campo usuarioId é obrigatório e deve ser um número inteiro positivo");
+  }
+
+  if (!tarefaRepository.buscarPorId(id)) {
+    const erro = new Error("Tarefa não encontrada");
+    erro.status = 404;
+    throw erro;
+  }
+
+  if (!usuarioRepository.buscarPorId(usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefaRepository.atualizar(id, { usuarioId });
+}
