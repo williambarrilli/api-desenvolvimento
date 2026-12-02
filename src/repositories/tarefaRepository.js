@@ -19,6 +19,11 @@ export function criar(tarefa) {
   return gravacao;
 }
 
+export async function buscarPorId(id) {
+  const tarefas = await ler();
+  return tarefas.find((tarefa) => tarefa.id === id) ?? null;
+}
+
 export async function ler() {
   try {
     const conteudo = await fs.readFile(caminhoArquivo, "utf-8");

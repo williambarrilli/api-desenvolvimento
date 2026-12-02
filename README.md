@@ -60,6 +60,11 @@ A API ficará disponível em `http://localhost:3000`.
 Retorna HTTP 200 com um array JSON de tarefas na ordem em que foram salvas.
 Se ainda não houver tarefas, retorna `[]`.
 
+### `GET /tarefas/:id`
+
+Retorna HTTP 200 com a tarefa encontrada. Um ID inválido retorna HTTP 400
+e um ID válido sem tarefa correspondente retorna HTTP 404.
+
 ### `POST /tarefas`
 
 Cria uma tarefa em `data/tarefa.json` e retorna HTTP 201 com o registro e seu
