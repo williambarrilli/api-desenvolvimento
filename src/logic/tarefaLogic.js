@@ -85,7 +85,7 @@ export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }
   return tarefaRepository.atualizar(numeroId, campos);
 }
 
-export async function listarTarefas(concluida, prioridade, busca) {
+export async function listarTarefas(concluida, prioridade, busca, usuarioId) {
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     throw new DadosTarefaInvalidos("O filtro concluida deve ser true ou false");
   }
@@ -96,13 +96,21 @@ export async function listarTarefas(concluida, prioridade, busca) {
   }
 
   const termo = busca?.trim().toLowerCase();
+  let numeroUsuarioId;
+  if (usuarioId !== undefined) {
+    if (typeof usuarioId !== "string") {
+      throw new DadosTarefaInvalidos("Informe o parâmetro usuarioId uma única vez");
+    }
+    numeroUsuarioId = validarId(usuarioId);
+  }
+
   const tarefas = await tarefaRepository.ler();
-  if (concluida === undefined && prioridade === undefined && !termo) return tarefas;
 
   const estado = concluida === "true";
   return tarefas.filter((tarefa) =>
     (concluida === undefined || tarefa.concluida === estado) &&
     (prioridade === undefined || tarefa.prioridade === prioridade) &&
+    (numeroUsuarioId === undefined || tarefa.usuarioId === numeroUsuarioId) &&
     (!termo || tarefa.titulo.toLowerCase().includes(termo)),
   );
 }

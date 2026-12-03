@@ -73,6 +73,9 @@ maiúsculas, minúsculas e espaços nas extremidades da busca. O parâmetro pode
 ser combinado com os demais filtros. Uma busca vazia mantém os demais filtros,
 e repetir `busca` retorna HTTP 400.
 
+Use `?usuarioId=1` para filtrar pelo vínculo com um usuário. Um ID válido sem
+resultados retorna `[]`. Um ID inválido ou repetido retorna HTTP 400.
+
 ### `GET /tarefas/resumo`
 
 Retorna HTTP 200 com `total`, `concluidas`, `pendentes` e `porPrioridade`

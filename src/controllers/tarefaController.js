@@ -78,8 +78,8 @@ export async function removerTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const { concluida, prioridade, busca } = request.query;
-    const tarefas = await tarefaLogic.listarTarefas(concluida, prioridade, busca);
+    const { concluida, prioridade, busca, usuarioId } = request.query;
+    const tarefas = await tarefaLogic.listarTarefas(concluida, prioridade, busca, usuarioId);
     return response.status(200).json(tarefas);
   } catch (error) {
     if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
