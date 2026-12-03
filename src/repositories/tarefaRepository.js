@@ -72,5 +72,14 @@ export function atualizar(id, tarefa) {
     tarefaExistente.concluida = tarefa.concluida ?? tarefaExistente.concluida;
   }
 
+  export function concluirTarefa(id, tarefa) {
+  const tarefas = listar();
+  const tarefaExistente = tarefas.find((t) => t.id === id);
 
+  if (!tarefaExistente) {
+    return null;
+  }
+  tarefaExistente.concluida = true;
+  return tarefaExistente;
+}
 

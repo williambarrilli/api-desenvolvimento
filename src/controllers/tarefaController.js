@@ -82,3 +82,15 @@ export async function atualizarTarefa(request, response) {
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }
+
+export async function concluirTarefa(request, response) {
+  try {
+    const tarefaConcluida = await tarefaLogic.concluirTarefa(request.params.id);
+    if (!tarefaConcluida) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+  } catch (error) {
+    console.error(`Erro ao concluir tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}

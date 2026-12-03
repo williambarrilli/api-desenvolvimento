@@ -48,3 +48,14 @@ export function removerTarefa(id) {
 
   return tarefaRemovida;
 }
+
+export function concluirTarefa(id) {
+  const tarefaExistente = tarefaRepository.buscarPorId(id);
+
+  if (!tarefaExistente) {
+    throw new Error("Tarefa não encontrada");
+  } 
+
+  tarefaExistente.concluida = true;
+  return tarefaRepository.concluirTarefa(id, tarefaExistente);
+}
