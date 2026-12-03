@@ -48,6 +48,16 @@ export function buscarPorTitulo(texto) {
   return tarefas.map(mapearTarefa);
 }
 
+// Procura uma tarefa com o mesmo título, sem contar os espaços das pontas
+// e sem diferenciar maiúsculas de minúsculas. Retorna null se não achar.
+export function buscarPorTituloIgual(titulo) {
+  const tarefa = db
+    .prepare("SELECT * FROM tarefas WHERE LOWER(TRIM(titulo)) = ?")
+    .get(titulo.trim().toLowerCase());
+
+  return mapearTarefa(tarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
