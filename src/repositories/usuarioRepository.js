@@ -11,6 +11,16 @@ export function buscarPorId(id) {
   return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id) ?? null;
 }
 
+// Procura um usuário pelo email, sem contar espaços das pontas e sem
+// diferenciar maiúsculas de minúsculas. Retorna null se não achar.
+export function buscarPorEmail(email) {
+  return (
+    db
+      .prepare("SELECT id, nome, email FROM usuarios WHERE LOWER(TRIM(email)) = ?")
+      .get(email.trim().toLowerCase()) ?? null
+  );
+}
+
 // Cria um usuário e retorna o registro com o id gerado pelo banco.
 export function criar(usuario) {
   const resultado = db

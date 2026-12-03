@@ -219,6 +219,8 @@ curl -X POST http://localhost:3000/usuarios \
 
 - `201`: usuário criado, retorna `id`, `nome` e `email`.
 - `400`: nome ou email faltando, ou email inválido.
+- `409`: já existe um usuário com esse email. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
 
 ### `GET /usuarios/:id`
 

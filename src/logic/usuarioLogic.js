@@ -9,6 +9,13 @@ export function listarUsuarios() {
 export function cadastrarUsuario(body) {
   const usuario = new Usuario(body);
 
+  // O email não pode ser repetido (ignora espaços e maiúsculas).
+  if (usuarioRepository.buscarPorEmail(usuario.email)) {
+    const erro = new Error("Já existe um usuário com esse email");
+    erro.status = 409;
+    throw erro;
+  }
+
   return usuarioRepository.criar(usuario);
 }
 
