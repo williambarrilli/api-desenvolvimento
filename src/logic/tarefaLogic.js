@@ -1,20 +1,7 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { ErroConflito, ErroValidacao } from "./erros.js";
 
-export class ErroValidacao extends Error {
-  constructor(mensagem) {
-    super(mensagem);
-    this.name = "ErroValidacao";
-  }
-}
-
-export class ErroConflito extends Error {
-  constructor(mensagem) {
-    super(mensagem);
-    this.name = "ErroConflito";
-  }
-}
-
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
+// Mantém a rota inicial GET / retornando a primeira tarefa da coleção.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
 }
@@ -23,7 +10,7 @@ export function buscarTarefaPorId(id) {
   return tarefaRepository.buscarPorId(id);
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
+// A logic coordena a consulta; somente o repository conhece a persistência.
 export function listarTarefas(concluida, prioridade, busca) {
   if (concluida !== undefined && !["true", "false"].includes(concluida)) {
     throw new ErroValidacao("O parâmetro concluida deve ser true ou false");

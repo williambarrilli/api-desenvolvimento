@@ -1,5 +1,5 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
-import { ErroConflito, ErroValidacao } from "../logic/tarefaLogic.js";
+import { ErroConflito, ErroValidacao } from "../logic/erros.js";
 
 
 export async function obterTarefa(request, response) {
@@ -30,10 +30,10 @@ export async function listarTarefas(request, response) {
       return response.status(400).json({ mensagem: error.message });
     }
 
-    console.error(`Erro ao listar  as tarefas: ${error.message}`);
+    console.error(`Erro ao listar as tarefas: ${error.message}`);
 
     return response.status(500).json({
-      mensagem: "Erro interno do servido",
+      mensagem: "Erro interno do servidor",
     });
   }
 }
