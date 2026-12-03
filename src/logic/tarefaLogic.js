@@ -14,6 +14,26 @@ export function buscarTarefaPorId(id) {
   return tarefaRepository.buscarPorId(validarId(id));
 }
 
+export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }) {
+  const numeroId = validarId(id);
+  if (titulo !== undefined && (typeof titulo !== "string" || !titulo.trim())) {
+    throw new DadosTarefaInvalidos("O campo titulo deve ser um texto não vazio");
+  }
+  if (descricao !== undefined && typeof descricao !== "string") {
+    throw new DadosTarefaInvalidos("O campo descricao deve ser um texto");
+  }
+  if (prioridade !== undefined && !["baixa", "media", "alta"].includes(prioridade)) {
+    throw new DadosTarefaInvalidos("Prioridade inválida");
+  }
+  if (concluida !== undefined && typeof concluida !== "boolean") {
+    throw new DadosTarefaInvalidos("O campo concluida deve ser booleano");
+  }
+
+  return tarefaRepository.atualizar(numeroId, {
+    titulo: titulo?.trim(), descricao, prioridade, concluida,
+  });
+}
+
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);

@@ -4,6 +4,12 @@ export function buscarTarefaPorId(request, response) {
   return responderTarefa(response, () => tarefaLogic.buscarTarefaPorId(request.params.id));
 }
 
+export function atualizarTarefa(request, response) {
+  return responderTarefa(response, () =>
+    tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {}),
+  );
+}
+
 function responderTarefa(response, executar) {
   try {
     const tarefa = executar();
