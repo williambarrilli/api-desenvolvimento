@@ -9,7 +9,7 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
-export function cadastrarTarefa(body) {
+export function criarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
     descricao:body.descricao,
@@ -17,4 +17,34 @@ export function cadastrarTarefa(body) {
     concluida:body.concluida,
   }
   return tarefaRepository.criar(novaTarefa);
+}
+
+export function obterTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
+export function atualizarTarefa(id, body) {
+  const tarefaExistente = tarefaRepository.buscarPorId(id);
+
+  if (!tarefaExistente) {
+    throw new Error("Tarefa não encontrada");
+  }
+
+  const tarefaAtualizada = {
+    ...tarefaExistente,
+    ...body,
+  };
+  return tarefaRepository.atualizar(id, tarefaAtualizada);
+}
+
+export function removerTarefa(id) {
+  const tarefaRemovida = Number.isInteger(id) ? tarefaRepository.remover(id) : null;
+
+  if (!tarefaRemovida) {
+    const erro = new Error('Tarefa não encontrada');
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefaRemovida;
 }
