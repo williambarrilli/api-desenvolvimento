@@ -59,3 +59,12 @@ export async function atualizarTarefa(id, body) {
     concluida: tarefa.concluida,
   });
 }
+
+// Remove a tarefa e devolve os dados que foram removidos.
+export async function removerTarefa(id) {
+  const tarefa = await buscarTarefaPorId(id);
+
+  await tarefaRepository.remover(tarefa.id);
+
+  return tarefa;
+}

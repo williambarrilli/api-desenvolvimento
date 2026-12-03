@@ -138,6 +138,18 @@ curl -X PATCH http://localhost:3000/tarefas/1 \
 - `400`: id inválido ou algum campo com tipo/valor errado.
 - `404`: não existe tarefa com esse id.
 
+### `DELETE /tarefas/:id`
+
+Remove uma tarefa e retorna os dados dela:
+
+```bash
+curl -X DELETE http://localhost:3000/tarefas/3
+```
+
+- `200`: tarefa removida, retorna a tarefa que foi apagada.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

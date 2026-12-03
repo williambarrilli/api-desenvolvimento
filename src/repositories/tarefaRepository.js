@@ -73,3 +73,14 @@ export async function atualizar(id, dadosNovos) {
 
   return tarefas[posicao];
 }
+
+// Tira a tarefa do array e salva. Retorna true quando alguma foi removida.
+export async function remover(id) {
+  const tarefas = await ler();
+  const restantes = tarefas.filter((tarefa) => tarefa.id !== id);
+
+  if (restantes.length === tarefas.length) return false;
+
+  await salvar(restantes);
+  return true;
+}
