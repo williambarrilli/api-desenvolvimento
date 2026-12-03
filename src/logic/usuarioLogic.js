@@ -1,23 +1,6 @@
-import * as usuarioRepository from "../repositories/usuarioRepository.js";
-
-function erroValidacao(mensagem) {
-  return Object.assign(new Error(mensagem), { status: 400 });
-}
-
-export function cadastrarUsuario(body) {
-  const { nome, email } = body ?? {};
-  if (typeof nome !== "string" || !nome.trim()) {
-    throw erroValidacao("O campo nome é obrigatório");
-  }
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    throw erroValidacao("Informe um email válido");
-  }
-  if (usuarioRepository.buscarPorEmail(email.trim())) {
-    throw erroValidacao("Email já cadastrado");
-  }
-  return usuarioRepository.criar(nome.trim(), email.trim());
-}
-
-export function listarUsuarios() {
-  return usuarioRepository.listar();
-}
+import * as r from '../repositories/usuarioRepository.js';
+import {falha,buscarUsuario,tarefasUsuario,resumoUsuario} from './tarefaLogic.js';
+export {buscarUsuario,tarefasUsuario,resumoUsuario};
+export const listarUsuarios=()=>r.listar();
+export function cadastrarUsuario({nome,email}){if(typeof nome!=='string'||!nome.trim()||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email.trim()))falha(400,'Nome ou email inválido');email=email.trim().toLowerCase();if(r.listar().some(u=>u.email.trim().toLowerCase()===email))falha(409,'Email duplicado');return r.criar({nome:nome.trim(),email});}
+export function removerUsuario(id){const u=buscarUsuario(id);if(tarefasUsuario(id).length)falha(409,'Usuário possui tarefas');r.remover(u.id);return u;}
