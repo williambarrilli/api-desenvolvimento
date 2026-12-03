@@ -84,6 +84,101 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+Dá para filtrar pela conclusão com `?concluida=true` (só as concluídas) ou
+`?concluida=false` (só as pendentes):
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+```
+
+Também dá para filtrar pela prioridade com `?prioridade=baixa`, `media` ou
+`alta`. Os dois filtros podem ser usados juntos:
+
+```bash
+curl "http://localhost:3000/tarefas?prioridade=alta"
+curl "http://localhost:3000/tarefas?prioridade=media&concluida=false"
+```
+
+Para pesquisar pelo título use `?busca=texto`. Acha o texto em qualquer parte
+do título e não diferencia maiúsculas de minúsculas:
+
+```bash
+curl "http://localhost:3000/tarefas?busca=sql"
+```
+
+- `200`: array com as tarefas (vazio se nenhuma bater com o filtro).
+- `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
+  `baixa`, `media` e `alta`.
+
+### `GET /tarefas/:id`
+
+Busca uma tarefa pelo id:
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
+- `200`: retorna a tarefa.
+- `400`: o id não é um número inteiro positivo (ex.: `abc`, `0`, `1.5`).
+- `404`: não existe tarefa com esse id.
+
+### `POST /tarefas`
+
+Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
+`prioridade` (`baixa`, `media` ou `alta`) e `concluida` (`true` ou `false`)
+são opcionais. O `id` é gerado pelo banco.
+
+```bash
+curl -X POST http://localhost:3000/tarefas \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Estudar POO", "prioridade": "alta"}'
+```
+
+- `201`: tarefa criada, retorna a tarefa com o `id`.
+- `400`: título vazio, prioridade inválida ou `concluida` que não é booleano.
+- `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
+
+### `PATCH /tarefas/:id`
+
+Atualiza só os campos enviados (`titulo`, `descricao`, `prioridade` e
+`concluida`). O que não for enviado continua igual.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1 \
+  -H "Content-Type: application/json" \
+  -d '{"prioridade": "alta"}'
+```
+
+- `200`: retorna a tarefa atualizada.
+- `400`: id inválido ou algum campo com tipo/valor errado.
+- `404`: não existe tarefa com esse id.
+
+### `DELETE /tarefas/:id`
+
+Remove uma tarefa e retorna os dados dela:
+
+```bash
+curl -X DELETE http://localhost:3000/tarefas/3
+```
+
+- `200`: tarefa removida, retorna a tarefa que foi apagada.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída (`concluida: true`). Pode chamar mais de uma
+vez: a tarefa continua concluída e nenhum registro novo é criado.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1/concluir
+```
+
+- `200`: retorna a tarefa concluída.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
