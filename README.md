@@ -123,6 +123,21 @@ curl -X POST http://localhost:3000/tarefas \
 - `400`: título vazio ou só com espaços, prioridade inválida, `descricao` que
   não é texto ou `concluida` que não é booleano.
 
+### `PATCH /tarefas/:id`
+
+Atualiza só os campos enviados (`titulo`, `descricao`, `prioridade` e
+`concluida`). O que não for enviado continua igual.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1 \
+  -H "Content-Type: application/json" \
+  -d '{"prioridade": "alta"}'
+```
+
+- `200`: retorna a tarefa atualizada.
+- `400`: id inválido ou algum campo com tipo/valor errado.
+- `404`: não existe tarefa com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

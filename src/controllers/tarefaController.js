@@ -47,3 +47,13 @@ export async function buscarTarefaPorId(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {});
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

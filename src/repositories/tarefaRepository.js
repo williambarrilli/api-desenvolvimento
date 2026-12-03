@@ -59,3 +59,17 @@ export async function criar(tarefa) {
 
   return novaTarefa;
 }
+
+// Troca os dados de uma tarefa e salva. Retorna null se o id não existir.
+export async function atualizar(id, dadosNovos) {
+  const tarefas = await ler();
+  const posicao = tarefas.findIndex((tarefa) => tarefa.id === id);
+
+  if (posicao === -1) return null;
+
+  // Mantém o id original mesmo que venha outro nos dados novos.
+  tarefas[posicao] = { ...tarefas[posicao], ...dadosNovos, id };
+  await salvar(tarefas);
+
+  return tarefas[posicao];
+}

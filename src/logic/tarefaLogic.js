@@ -38,3 +38,24 @@ export async function buscarTarefaPorId(id) {
 
   return tarefa;
 }
+
+// Atualiza só os campos enviados. O resto continua como está salvo.
+export async function atualizarTarefa(id, body) {
+  const tarefaAtual = await buscarTarefaPorId(id);
+  const dados = { ...tarefaAtual };
+
+  if (body.titulo !== undefined) dados.titulo = body.titulo;
+  if (body.descricao !== undefined) dados.descricao = body.descricao;
+  if (body.prioridade !== undefined) dados.prioridade = body.prioridade;
+  if (body.concluida !== undefined) dados.concluida = body.concluida;
+
+  // Passa pelo model de novo para validar a tarefa com os dados novos.
+  const tarefa = new Tarefa(dados);
+
+  return tarefaRepository.atualizar(tarefaAtual.id, {
+    titulo: tarefa.titulo,
+    descricao: tarefa.descricao,
+    prioridade: tarefa.prioridade,
+    concluida: tarefa.concluida,
+  });
+}
