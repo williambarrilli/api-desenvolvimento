@@ -289,15 +289,21 @@ curl http://localhost:3000/usuarios/1/tarefas
 
 ### `GET /usuarios/:id/resumo`
 
-Mostra quantas tarefas o usuário tem, quantas estão concluídas e quantas
-estão pendentes:
+Mostra quantas tarefas o usuário tem, quantas estão concluídas, quantas
+estão pendentes e quantas tem de cada prioridade:
 
 ```bash
 curl http://localhost:3000/usuarios/1/resumo
 ```
 
 ```json
-{ "total": 2, "concluidas": 1, "pendentes": 1 }
+{
+  "usuarioId": 1,
+  "total": 2,
+  "concluidas": 1,
+  "pendentes": 1,
+  "porPrioridade": { "baixa": 0, "media": 1, "alta": 1 }
+}
 ```
 
 - `200`: retorna o resumo (tudo `0` se o usuário não tiver tarefas).

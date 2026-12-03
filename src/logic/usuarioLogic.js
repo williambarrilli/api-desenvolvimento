@@ -64,15 +64,21 @@ export function removerUsuario(id) {
   return usuario;
 }
 
-// Conta as tarefas de um usuário: total, concluídas e pendentes.
+// Conta as tarefas de um usuário: total, concluídas, pendentes e por prioridade.
 export function obterResumoDoUsuario(id) {
   const usuario = buscarUsuarioPorId(id);
   const tarefas = tarefaRepository.listarPorUsuario(usuario.id);
   const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
 
   return {
+    usuarioId: usuario.id,
     total: tarefas.length,
     concluidas,
     pendentes: tarefas.length - concluidas,
+    porPrioridade: {
+      baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+      media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+      alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+    },
   };
 }
