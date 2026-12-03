@@ -1,5 +1,6 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { resumir } from "./tarefaLogic.js";
 
 export class DadosUsuarioInvalidos extends Error {}
 
@@ -44,6 +45,11 @@ export async function listarTarefasDoUsuario(id) {
 
 export function excluirUsuario(id) {
   return usuarioRepository.remover(validarId(id), verificarVinculos);
+}
+
+export async function resumirTarefasDoUsuario(id) {
+  const tarefas = await listarTarefasDoUsuario(id);
+  return tarefas === null ? null : resumir(tarefas);
 }
 
 async function verificarVinculos(id) {

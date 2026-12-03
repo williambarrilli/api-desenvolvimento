@@ -26,6 +26,10 @@ export function excluirUsuario(request, response) {
   return responderConsulta(request.params.id, response, usuarioLogic.excluirUsuario);
 }
 
+export function resumirTarefasDoUsuario(request, response) {
+  return responderConsulta(request.params.id, response, usuarioLogic.resumirTarefasDoUsuario);
+}
+
 async function responderConsulta(id, response, consultar) {
   try {
     const resultado = await consultar(id);
