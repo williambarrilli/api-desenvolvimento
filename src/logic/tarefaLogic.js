@@ -7,6 +7,13 @@ export class ErroValidacao extends Error {
   }
 }
 
+export class ErroConflito extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.name = "ErroConflito";
+  }
+}
+
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
@@ -96,11 +103,28 @@ export function concluirTarefa(id) {
 }
 
 export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+  const novaTarefa = {
+    titulo: body.titulo,
+    descricao: body.descricao,
+    prioridade: body.prioridade,
+    concluida: body.concluida,
+  };
+
+  if (
+    typeof novaTarefa.titulo !== "string" ||
+    novaTarefa.titulo.trim() === ""
+  ) {
+    throw new ErroValidacao("O campo titulo é obrigatório");
   }
+
+  const tituloNormalizado = novaTarefa.titulo.trim().toLowerCase();
+  const duplicada = tarefaRepository
+    .listar()
+    .some((tarefa) => tarefa.titulo.trim().toLowerCase() === tituloNormalizado);
+
+  if (duplicada) {
+    throw new ErroConflito("Já existe uma tarefa com esse título");
+  }
+
   return tarefaRepository.criar(novaTarefa);
 }
