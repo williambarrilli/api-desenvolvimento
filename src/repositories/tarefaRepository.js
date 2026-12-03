@@ -40,7 +40,7 @@ export function atualizar(id, campos) {
 
   tarefas[indice] = { ...tarefas[indice], ...campos }; // campos não enviados ficam iguais
   salvar(tarefas);
-  return tarefas[indice];
+  return tarefas[indice]
 }
 
 export function remover(id) {
