@@ -1,5 +1,7 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
+export class ErroValidacao extends Error {}
+
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
@@ -13,6 +15,49 @@ export function buscarTarefaPorId(id) {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
+export function atualizarTarefa(id, dados) {
+  if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+    throw new ErroValidacao("O corpo da requisição deve ser um objeto");
+  }
+
+  const camposPermitidos = ["titulo", "descricao", "prioridade", "concluida"];
+  const campoDesconhecido = Object.keys(dados).find(
+    (campo) => !camposPermitidos.includes(campo),
+  );
+
+  if (campoDesconhecido) {
+    throw new ErroValidacao(`Campo não permitido: ${campoDesconhecido}`);
+  }
+
+  if ("titulo" in dados && (typeof dados.titulo !== "string" || !dados.titulo.trim())) {
+    throw new ErroValidacao("O campo titulo deve ser um texto não vazio");
+  }
+
+  if ("descricao" in dados && typeof dados.descricao !== "string") {
+    throw new ErroValidacao("O campo descricao deve ser um texto");
+  }
+
+  const prioridades = ["baixa", "media", "alta"];
+  if (
+    "prioridade" in dados &&
+    (typeof dados.prioridade !== "string" || !prioridades.includes(dados.prioridade))
+  ) {
+    throw new ErroValidacao(
+      `O campo prioridade deve ser: ${prioridades.join(", ")}`,
+    );
+  }
+
+  if ("concluida" in dados && typeof dados.concluida !== "boolean") {
+    throw new ErroValidacao("O campo concluida deve ser booleano");
+  }
+
+  const tarefa = { ...dados };
+  if ("titulo" in tarefa) tarefa.titulo = tarefa.titulo.trim();
+
+  return tarefaRepository.atualizar(id, tarefa);
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
