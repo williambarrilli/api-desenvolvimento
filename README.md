@@ -262,6 +262,19 @@ curl http://localhost:3000/usuarios/1
 - `400`: o id não é um número inteiro positivo.
 - `404`: não existe usuário com esse id.
 
+### `DELETE /usuarios/:id`
+
+Exclui um usuário, mas só se ele não tiver nenhuma tarefa:
+
+```bash
+curl -X DELETE http://localhost:3000/usuarios/3
+```
+
+- `200`: usuário excluído, retorna os dados dele.
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
+- `409`: o usuário ainda tem tarefas. Transfira ou apague as tarefas antes.
+
 ### `GET /usuarios/:id/tarefas`
 
 Lista só as tarefas do usuário informado:

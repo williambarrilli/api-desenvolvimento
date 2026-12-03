@@ -29,3 +29,10 @@ export function criar(usuario) {
 
   return buscarPorId(Number(resultado.lastInsertRowid));
 }
+
+// Remove um usuário e retorna true quando alguma linha foi apagada.
+export function remover(id) {
+  const resultado = db.prepare("DELETE FROM usuarios WHERE id = ?").run(id);
+
+  return resultado.changes > 0;
+}

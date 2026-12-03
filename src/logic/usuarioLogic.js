@@ -47,3 +47,19 @@ export function listarTarefasDoUsuario(id) {
 
   return tarefaRepository.listarPorUsuario(usuario.id);
 }
+
+// Só exclui usuário que não tem tarefas. Se tiver, é 409.
+export function removerUsuario(id) {
+  const usuario = buscarUsuarioPorId(id);
+  const tarefas = tarefaRepository.listarPorUsuario(usuario.id);
+
+  if (tarefas.length > 0) {
+    const erro = new Error("O usuário tem tarefas e não pode ser excluído");
+    erro.status = 409;
+    throw erro;
+  }
+
+  usuarioRepository.remover(usuario.id);
+
+  return usuario;
+}
