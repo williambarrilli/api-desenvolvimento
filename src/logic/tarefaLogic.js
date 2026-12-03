@@ -68,3 +68,10 @@ export async function removerTarefa(id) {
 
   return tarefa;
 }
+
+// Marca a tarefa como concluída. Se já estava concluída, só retorna ela de novo.
+export async function concluirTarefa(id) {
+  const tarefa = await buscarTarefaPorId(id);
+
+  return tarefaRepository.atualizar(tarefa.id, { concluida: true });
+}
