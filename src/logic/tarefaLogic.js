@@ -62,5 +62,34 @@ listar(req, res) {
     return res.status(erro.status || 500).json({ erro: erro.message });
   }
 }
+listar(filtros = {}) {
+  const { concluida, prioridade, busca } = filtros;
+  let tarefas = this.repository.listar();
+
+  if (concluida !== undefined) {
+    if (concluida !== 'true' && concluida !== 'false') {
+      throw new ValorInvalidoError('O parâmetro concluida deve ser true ou false');
+    }
+    tarefas = tarefas.filter((t) => t.concluida === (concluida === 'true'));
+  }
+
+  if (prioridade !== undefined) {
+    const permitidas = ['baixa', 'media', 'alta'];
+    if (!permitidas.includes(prioridade)) {
+      throw new ValorInvalidoError('O parâmetro prioridade deve ser baixa, media ou alta');
+    }
+    tarefas = tarefas.filter((t) => t.prioridade === prioridade);
+  }
+
+  if (busca !== undefined) {
+    const termo = String(busca).toLowerCase();
+    tarefas = tarefas.filter((t) =>
+      String(t.titulo).toLowerCase().includes(termo)
+    );
+  }
+
+  return tarefas;
 }
+}
+
 }
