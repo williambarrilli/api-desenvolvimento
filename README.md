@@ -92,6 +92,9 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+- `200`: array com todas as tarefas salvas em `data/tarefa.json`. Se não tiver
+  nenhuma tarefa (ou o arquivo não existir), volta `[]`.
+
 ### `POST /tarefas`
 
 Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
