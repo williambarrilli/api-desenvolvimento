@@ -9,6 +9,7 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
@@ -54,6 +55,12 @@ concluir(id) {
   if (!tarefa) throw new NaoEncontradoError(`Tarefa ${id} não encontrada`);
   return tarefa;
 }
+listar(req, res) {
+  try {
+    return res.status(200).json(this.logic.listar(req.query));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
 }
-  return tarefaRepository.criar(novaTarefa);
+}
 }
