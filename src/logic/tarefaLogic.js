@@ -7,21 +7,36 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-// Se vier ?concluida=true ou ?concluida=false, filtra pela conclusão.
+// Filtros aceitos: ?concluida=true|false e ?prioridade=baixa|media|alta.
 export function listarTarefas(filtros = {}) {
-  const { concluida } = filtros;
+  const { concluida, prioridade } = filtros;
 
-  if (concluida === undefined) {
-    return tarefaRepository.listar();
-  }
-
-  if (concluida !== "true" && concluida !== "false") {
+  if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     const erro = new Error("O filtro concluida deve ser true ou false");
     erro.status = 400;
     throw erro;
   }
 
-  return tarefaRepository.listarPorConclusao(concluida === "true");
+  const prioridades = ["baixa", "media", "alta"];
+  if (prioridade !== undefined && !prioridades.includes(prioridade)) {
+    const erro = new Error("O filtro prioridade deve ser baixa, media ou alta");
+    erro.status = 400;
+    throw erro;
+  }
+
+  if (prioridade !== undefined) {
+    const tarefas = tarefaRepository.listarPorPrioridade(prioridade);
+
+    // Se também veio o filtro de conclusão, aplica nas tarefas que já vieram.
+    if (concluida === undefined) return tarefas;
+    return tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+  }
+
+  if (concluida !== undefined) {
+    return tarefaRepository.listarPorConclusao(concluida === "true");
+  }
+
+  return tarefaRepository.listar();
 }
 
 // O model valida os dados antes de salvar no banco.

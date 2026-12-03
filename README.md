@@ -91,8 +91,17 @@ Dá para filtrar pela conclusão com `?concluida=true` (só as concluídas) ou
 curl "http://localhost:3000/tarefas?concluida=true"
 ```
 
+Também dá para filtrar pela prioridade com `?prioridade=baixa`, `media` ou
+`alta`. Os dois filtros podem ser usados juntos:
+
+```bash
+curl "http://localhost:3000/tarefas?prioridade=alta"
+curl "http://localhost:3000/tarefas?prioridade=media&concluida=false"
+```
+
 - `200`: array com as tarefas (vazio se nenhuma bater com o filtro).
-- `400`: `concluida` com valor diferente de `true` ou `false`.
+- `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
+  `baixa`, `media` e `alta`.
 
 ### `GET /tarefas/:id`
 
