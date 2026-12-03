@@ -53,6 +53,19 @@ export async function listarTarefas(filtros = {}) {
 export async function cadastrarTarefa(body) {
   const tarefa = new Tarefa(body);
 
+  // Não deixa cadastrar duas tarefas com o mesmo título (ignora espaços e maiúsculas).
+  const tituloNovo = tarefa.titulo.trim().toLowerCase();
+  const tarefas = await tarefaRepository.listar();
+  const repetida = tarefas.find(
+    (existente) => existente.titulo.trim().toLowerCase() === tituloNovo,
+  );
+
+  if (repetida) {
+    const erro = new Error("Já existe uma tarefa com esse título");
+    erro.status = 409;
+    throw erro;
+  }
+
   return tarefaRepository.criar(tarefa);
 }
 

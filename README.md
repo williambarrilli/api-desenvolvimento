@@ -148,6 +148,8 @@ curl -X POST http://localhost:3000/tarefas \
 - `201`: tarefa criada, retorna a tarefa com o `id`.
 - `400`: título vazio ou só com espaços, prioridade inválida, `descricao` que
   não é texto ou `concluida` que não é booleano.
+- `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
 
 ### `PATCH /tarefas/:id`
 
