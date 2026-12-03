@@ -1,6 +1,5 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
 
-
 export async function obterTarefa(request, response) {
   try {
     const tarefa = await tarefaLogic.obterTarefa();
@@ -35,14 +34,46 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
-    }
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
 
-    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
+export async function buscarTarefaPorId(request, response) {
+  try {
+    const tarefa = await tarefaLogic.buscarTarefaPorId(request.params.id);
 
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
+
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {});
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
+
+export async function removerTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.removerTarefa(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
+
+export async function concluirTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.concluirTarefa(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
