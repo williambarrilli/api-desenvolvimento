@@ -1,48 +1,46 @@
-import * as tarefaLogic from "../logic/tarefaLogic.js";
+import * as logic from "../logic/tarefaLogic.js";
 
+function tratarErro(res, erro) {
+  if (erro instanceof logic.ErroValidacao) {
+    return res.status(400).json({ erro: erro.message });
+  }
+  if (erro instanceof logic.ErroNaoEncontrado) {
+    return res.status(404).json({ erro: erro.message });
+  }
+  return res.status(500).json({ erro: "Erro interno" });
+}
 
-export async function obterTarefa(request, response) {
+export function listarTarefas(req, res) {
   try {
-    const tarefa = await tarefaLogic.obterTarefa();
-
-    return response.status(200).json(tarefa);
-  } catch (error) {
-    console.error(`Erro ao obter tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+    return res.status(200).json(logic.listarTarefas());
+  } catch (erro) {
+    return tratarErro(res, erro);
   }
 }
 
-export async function listarTarefas(request, response) {
+export function criar(req, res) {
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
-
-    return response.status(200).json(tarefas);
-  } catch (error) {
-    console.error(`Erro ao listar tarefas: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+    const tarefa = logic.criarTarefa(req.body);
+    return res.status(201).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
   }
 }
 
-export async function cadastrarTarefa(request, response) {
+export function buscarPorId(req, res) {
   try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+    const tarefa = logic.buscarTarefaPorId(req.params.id);
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+}
 
-    return response.status(201).json(novaTarefa);
-  } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
-    }
-
-    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+export function atualizar(req, res) {
+  try {
+    const tarefa = logic.atualizarTarefa(req.params.id, req.body);
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
   }
 }
