@@ -36,6 +36,7 @@ app.get("/tarefas/:id", tarefaController.buscarTarefaPorId);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 app.delete("/tarefas/:id", tarefaController.removerTarefa);
 app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
+app.patch("/tarefas/:id/usuario", tarefaController.transferirTarefa);
 
 app.get("/usuarios", usuarioController.listarUsuarios);
 app.post("/usuarios", usuarioController.cadastrarUsuario);

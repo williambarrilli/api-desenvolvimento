@@ -209,6 +209,21 @@ curl -X PATCH http://localhost:3000/tarefas/1/concluir
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `PATCH /tarefas/:id/usuario`
+
+Transfere a tarefa para outro usuário. Manda o `usuarioId` novo no body:
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1/usuario \
+  -H "Content-Type: application/json" \
+  -d '{"usuarioId": 2}'
+```
+
+- `200`: retorna a tarefa com o `usuarioId` novo.
+- `400`: id da tarefa inválido, ou `usuarioId` faltando ou que não é um número
+  inteiro positivo.
+- `404`: a tarefa ou o usuário não existe.
+
 ### `GET /usuarios`
 
 Lista os usuários cadastrados, com `id`, `nome` e `email`:

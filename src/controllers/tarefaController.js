@@ -95,3 +95,13 @@ export async function obterResumo(request, response) {
     });
   }
 }
+
+export async function transferirTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.transferirTarefa(request.params.id, request.body ?? {});
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

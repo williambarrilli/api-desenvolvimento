@@ -170,3 +170,25 @@ export function obterResumo() {
     },
   };
 }
+
+// Passa a tarefa para outro usuário. Tarefa ou usuário que não existe é 404.
+export function transferirTarefa(id, body) {
+  const tarefa = buscarTarefaPorId(id);
+  const { usuarioId } = body;
+
+  if (usuarioId === undefined || usuarioId === null) {
+    throw new Error("O campo usuarioId é obrigatório");
+  }
+
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw new Error("O campo usuarioId deve ser um número inteiro positivo");
+  }
+
+  if (!usuarioRepository.buscarPorId(usuarioId)) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefaRepository.atualizar(tarefa.id, { usuarioId });
+}
