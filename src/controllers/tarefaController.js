@@ -1,4 +1,4 @@
-const logic = require('../logic/tarefasLogic');
+const logic = require('../logic/tarefaLogic');
 
 function responder(res, status, corpo) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -22,4 +22,20 @@ function criar(req, res) {
   });
 }
 
-module.exports = { criar };
+function buscarPorId(req, res, id) {
+  try {
+    const tarefa = logic.buscarTarefaPorId(id);
+    return responder(res, 200, tarefa);
+  } catch (erro) {
+    if (erro instanceof logic.ErroValidacao) {
+      return responder(res, 400, { erro: erro.message });
+    }
+    if (erro instanceof logic.ErroNaoEncontrado) {
+      return responder(res, 404, { erro: erro.message });
+    }
+    return responder(res, 500, { erro: 'Erro interno' });
+  }
+}
+
+
+module.exports = { criar, buscarPorId };

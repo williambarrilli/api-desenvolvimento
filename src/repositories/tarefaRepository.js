@@ -23,4 +23,9 @@ function criar(tarefa) {
   return nova;
 }
 
-module.exports = { listar, criar };
+function buscarPorId(id) {
+  const tarefas = listar();
+  return tarefas.find((t) => t.id === id) ?? null;
+}
+
+module.exports = { listar, criar, buscarPorId };
