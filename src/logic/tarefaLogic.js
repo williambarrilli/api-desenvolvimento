@@ -99,6 +99,29 @@ export async function listarTarefas(concluida, prioridade, busca) {
   );
 }
 
+export function resumir(tarefas) {
+  const porPrioridade = { baixa: 0, media: 0, alta: 0 };
+  let concluidas = 0;
+
+  for (const tarefa of tarefas) {
+    if (tarefa.concluida === true) concluidas += 1;
+    if (Object.hasOwn(porPrioridade, tarefa.prioridade)) {
+      porPrioridade[tarefa.prioridade] += 1;
+    }
+  }
+
+  return {
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade,
+  };
+}
+
+export async function resumirTarefas() {
+  return resumir(await tarefaRepository.ler());
+}
+
 export async function obterTarefa() {
   return tarefaRepository.ler();
 }
