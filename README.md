@@ -1,10 +1,11 @@
 # API de desenvolvimento
 
 API em Express para os alunos praticarem desenvolvimento por User Stories.
-O projeto usa SQLite e mantém o fluxo em camadas:
+Nesta versão as tarefas ficam salvas no arquivo `data/tarefa.json`, mantendo o
+fluxo em camadas:
 
 ```text
-server -> controller -> logic -> repository -> data/banco.db
+server -> controller -> logic -> repository -> data/tarefa.json
 ```
 
 ## Fluxo visual
@@ -15,11 +16,11 @@ flowchart LR
     servidor --> controller["Controller"]
     controller --> logic["Logic"]
     logic --> repository["Repository"]
-    repository <-->|"SQL"| banco[("data/banco.db")]
+    repository <-->|"lê e grava"| arquivo[("data/tarefa.json")]
 ```
 
 O controller traduz HTTP, a logic coordena o caso de uso e o repository
-executa os comandos SQL. Cada camada tem uma responsabilidade clara.
+lê e grava o arquivo JSON. Cada camada tem uma responsabilidade clara.
 
 ## Pré-requisito
 
@@ -66,11 +67,18 @@ O arquivo `data/banco.sql` cria as tabelas e os dados iniciais. A conexão
 Para voltar aos dados iniciais, pare a API, remova `data/banco.db` e inicie
 novamente.
 
+## Dados em JSON
+
+O arquivo `data/tarefa.json` guarda o array de tarefas. O
+`tarefaRepository` lê o arquivo inteiro, altera o array e grava de volta,
+então as tarefas que já existiam são preservadas. Para voltar aos dados
+iniciais, use `git restore data/tarefa.json`.
+
 ## Endpoints de exemplo
 
 ### `GET /`
 
-Retorna a primeira tarefa do banco:
+Retorna a primeira tarefa salva:
 
 ```bash
 curl http://localhost:3000/
@@ -83,6 +91,52 @@ Lista as tarefas:
 ```bash
 curl http://localhost:3000/tarefas
 ```
+
+- `200`: array com todas as tarefas salvas em `data/tarefa.json`. Se não tiver
+  nenhuma tarefa (ou o arquivo não existir), volta `[]`.
+
+### `GET /tarefas/:id`
+
+Busca uma tarefa pelo id:
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
+- `200`: retorna a tarefa.
+- `400`: o id não é um número inteiro positivo (ex.: `abc`, `0`, `1.5`).
+- `404`: não existe tarefa com esse id.
+
+### `POST /tarefas`
+
+Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
+`prioridade` (`baixa`, `media` ou `alta`) e `concluida` (`true` ou `false`)
+são opcionais. O `id` é gerado pela API (o maior id + 1).
+
+```bash
+curl -X POST http://localhost:3000/tarefas \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Estudar POO", "prioridade": "alta"}'
+```
+
+- `201`: tarefa criada, retorna a tarefa com o `id`.
+- `400`: título vazio ou só com espaços, prioridade inválida, `descricao` que
+  não é texto ou `concluida` que não é booleano.
+
+### `PATCH /tarefas/:id`
+
+Atualiza só os campos enviados (`titulo`, `descricao`, `prioridade` e
+`concluida`). O que não for enviado continua igual.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1 \
+  -H "Content-Type: application/json" \
+  -d '{"prioridade": "alta"}'
+```
+
+- `200`: retorna a tarefa atualizada.
+- `400`: id inválido ou algum campo com tipo/valor errado.
+- `404`: não existe tarefa com esse id.
 
 ## Exemplo direto do repository
 
@@ -100,7 +154,8 @@ npm run exemplo
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
 - `src/models/tarefa.js`: modelo disponível para as próximas atividades.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
-- `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
+- `src/repositories/tarefaRepository.js`: lê e grava `data/tarefa.json`.
+- `data/tarefa.json`: tarefas salvas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
 - `data/banco.sql`: define tabelas e dados iniciais.
 

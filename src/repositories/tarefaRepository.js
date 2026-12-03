@@ -1,84 +1,75 @@
-// O repository é a única camada que conhece o banco e os comandos SQL.
-// As outras camadas trabalham apenas com objetos JavaScript.
-import db from "../database/conexao.js";
+// Só o repository sabe onde as tarefas ficam guardadas: no arquivo
+// data/tarefa.json. A logic e o controller não mexem no arquivo.
+import fs from "node:fs/promises";
+import path from "node:path";
 
-// O SQLite guarda booleanos como 0 e 1.
-// A API devolve esses valores como false e true.
-function mapearTarefa(linha) {
-  if (!linha) return null;
+const caminhoArquivo = path.join(process.cwd(), "data", "tarefa.json");
 
-  return {
-    ...linha,
-    concluida: linha.concluida === 1,
-  };
+// Lê o arquivo e devolve o array de tarefas (vazio se o arquivo não existir).
+export async function ler() {
+  try {
+    const conteudo = await fs.readFile(caminhoArquivo, "utf-8");
+
+    return JSON.parse(conteudo);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
+
+    return [];
+  }
 }
 
-// Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+// Grava o array inteiro de volta no arquivo.
+export async function salvar(tarefas) {
+  const conteudo = `${JSON.stringify(tarefas, null, 2)}\n`;
 
-  return tarefas.map(mapearTarefa);
+  await fs.mkdir(path.dirname(caminhoArquivo), { recursive: true });
+  await fs.writeFile(caminhoArquivo, conteudo, "utf-8");
+  return tarefas;
+}
+
+export async function listar() {
+  return ler();
 }
 
 // Retorna uma tarefa pelo id ou null quando ela não existe.
-export function buscarPorId(id) {
-  // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
-  const tarefa = db.prepare("SELECT * FROM tarefas WHERE id = ?").get(id);
+export async function buscarPorId(id) {
+  const tarefas = await ler();
 
-  return mapearTarefa(tarefa);
+  return tarefas.find((tarefa) => tarefa.id === id) ?? null;
 }
 
-// Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
-export function criar(tarefa) {
-  const resultado = db
-    .prepare(
-      `
-      INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
-    `,
-    )
-    .run(
-      tarefa.titulo,
-      tarefa.descricao ?? null,
-      tarefa.prioridade ?? null,
-      tarefa.concluida ? 1 : 0,
-    );
+// Cria a tarefa com o próximo id e salva junto com as que já existiam.
+export async function criar(tarefa) {
+  const tarefas = await ler();
+  const maiorId = tarefas.reduce((maior, atual) => Math.max(maior, atual.id), 0);
 
-  return buscarPorId(Number(resultado.lastInsertRowid));
+  const novaTarefa = {
+    id: maiorId + 1,
+    titulo: tarefa.titulo,
+    descricao: tarefa.descricao,
+    prioridade: tarefa.prioridade,
+    concluida: tarefa.concluida,
+    usuarioId: tarefa.usuarioId ?? null,
+  };
+
+  tarefas.push(novaTarefa);
+  await salvar(tarefas);
+
+  return novaTarefa;
 }
 
-// Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
-export function atualizar(id, tarefa) {
-  const tarefaAtual = buscarPorId(id);
+// Troca os dados de uma tarefa e salva. Retorna null se o id não existir.
+export async function atualizar(id, dadosNovos) {
+  const tarefas = await ler();
+  const posicao = tarefas.findIndex((tarefa) => tarefa.id === id);
 
-  if (!tarefaAtual) return null;
+  if (posicao === -1) return null;
 
-  // O SQL é fixo: cada ? recebe um valor na mesma ordem dos campos.
-  // A leitura anterior mantém compatibilidade com atualizações parciais.
-  const dados = { ...tarefaAtual, ...tarefa };
+  // Mantém o id original mesmo que venha outro nos dados novos.
+  tarefas[posicao] = { ...tarefas[posicao], ...dadosNovos, id };
+  await salvar(tarefas);
 
-  db.prepare(
-    `
-    UPDATE tarefas
-    SET titulo = ?, descricao = ?, prioridade = ?, concluida = ?, usuarioId = ?
-    WHERE id = ?
-  `,
-  ).run(
-    dados.titulo,
-    dados.descricao ?? null,
-    dados.prioridade ?? null,
-    dados.concluida ? 1 : 0,
-    dados.usuarioId ?? null,
-    id,
-  );
-
-  return buscarPorId(id);
-}
-
-// Remove uma tarefa e informa se alguma linha foi removida.
-export function remover(id) {
-  const resultado = db.prepare("DELETE FROM tarefas WHERE id = ?").run(id);
-
-  return resultado.changes > 0;
+  return tarefas[posicao];
 }
