@@ -8,7 +8,7 @@ export function listar() {
 
 // Retorna um usuário pelo id ou null quando ele não existe.
 export function buscarPorId(id) {
-  return db.prepare("SELECT * FROM usuarios WHERE id = ?").get(id) ?? null;
+  return db.prepare("SELECT id, nome, email FROM usuarios WHERE id = ?").get(id) ?? null;
 }
 
 // Cria um usuário e retorna o registro com o id gerado pelo banco.

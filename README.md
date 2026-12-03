@@ -220,6 +220,18 @@ curl -X POST http://localhost:3000/usuarios \
 - `201`: usuário criado, retorna `id`, `nome` e `email`.
 - `400`: nome ou email faltando, ou email inválido.
 
+### `GET /usuarios/:id`
+
+Busca um usuário pelo id:
+
+```bash
+curl http://localhost:3000/usuarios/1
+```
+
+- `200`: retorna o usuário.
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
