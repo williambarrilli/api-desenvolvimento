@@ -69,3 +69,16 @@ export async function atualizarTarefa(request, response) {
     return response.status(400).json({ mensagem: error.message });
   }
 }
+
+
+  export function remover(request, response) {
+  try {
+    const tarefa = tarefaLogic.removerTarefa(Number(request.params.id));
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 404) {
+      return response.status(404).json({ mensagem: error.message });
+    }
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}

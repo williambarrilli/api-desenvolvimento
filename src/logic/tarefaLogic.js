@@ -36,3 +36,15 @@ export function atualizarTarefa(id, body) {
   };
   return tarefaRepository.atualizar(id, tarefaAtualizada);
 }
+
+export function removerTarefa(id) {
+  const tarefaRemovida = Number.isInteger(id) ? tarefaRepository.remover(id) : null;
+
+  if (!tarefaRemovida) {
+    const erro = new Error('Tarefa não encontrada');
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefaRemovida;
+}

@@ -44,7 +44,8 @@ app.get("/tarefas/:id", async (request, response) => {
 //atualizar tarefa parcialmente
 
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
-
+//nao entendi esse aqui infelizmente
+app.delete('/tarefas/:id', tarefaController.remover);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {
