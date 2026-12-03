@@ -17,6 +17,18 @@ function criarTarefa({ titulo, descricao, prioridade, concluida } = {}) {
 function listarTarefas() {
   return repository.listar();
 }
+function buscarTarefa(idRecebido) {
+  // aceita só inteiro positivo: "1" ok, "abc", "-1", "0", "1.5", "2abc" não
+  if (!/^[1-9]\d*$/.test(String(idRecebido))) {
+    return { erro: 'ID_INVALIDO' };
+  }
 
+  const tarefa = repository.buscarPorId(Number(idRecebido));
+  if (!tarefa) return { erro: 'NAO_ENCONTRADA' };
+
+  return { tarefa };
+}
+
+module.exports = { criarTarefa, listarTarefas, buscarTarefa };
 module.exports = { criarTarefa, listarTarefas };
 module.exports = { criarTarefa };

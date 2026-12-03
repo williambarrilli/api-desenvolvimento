@@ -15,5 +15,9 @@ function criar(tarefa) {
   fs.writeFileSync(ARQUIVO, JSON.stringify(tarefas, null, 2));
   return tarefa;
 }
+function buscarPorId(id) {
+  return listar().find(t => t.id === id) || null;
+}
 
+module.exports = { listar, criar, buscarPorId };
 module.exports = { listar, criar };
