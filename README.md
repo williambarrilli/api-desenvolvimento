@@ -59,6 +59,9 @@ A API ficará disponível em `http://localhost:3000`.
 
 Retorna HTTP 200 com um array JSON de tarefas na ordem em que foram salvas.
 Se ainda não houver tarefas, retorna `[]`.
+Use `?concluida=true` para listar as tarefas concluídas ou
+`?concluida=false` para listar as pendentes. Sem o parâmetro, a rota lista
+todas as tarefas. Um valor inválido ou um parâmetro repetido retorna HTTP 400.
 
 ### `GET /tarefas/:id`
 

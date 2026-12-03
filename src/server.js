@@ -27,7 +27,7 @@ app.use((request, response, next) => {
 app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
-app.get("/tarefas", tarefaController.obterTarefa);
+app.get("/tarefas", tarefaController.listarTarefas);
 app.get("/tarefas/:id", tarefaController.buscarTarefaPorId);
 app.post("/tarefas", tarefaController.cadastrarTarefa);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
