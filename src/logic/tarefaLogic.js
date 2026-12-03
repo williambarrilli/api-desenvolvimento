@@ -10,7 +10,7 @@ export function listarTarefas(q={}){let lista=r.listar();if(q.concluida!==undefi
 const normalizar=s=>s.trim().toLowerCase();
 function model(dados){try{return new Tarefa(dados);}catch(e){falha(400,e.message);}}
 function duplicada(t,id){return r.listar().some(x=>x.id!==id&&normalizar(x.titulo)===normalizar(t.titulo));}
-export function cadastrarTarefa(body){const t=model(body);if(true && duplicada(t))falha(409,'Título duplicado');if(false){t.usuarioId=buscarUsuario(body.usuarioId).id;}else if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}return r.criar(t);}
+export function cadastrarTarefa(body){const t=model(body);if(duplicada(t))falha(409,'Título duplicado');if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}return r.criar(t);}
 export function atualizarTarefa(id,body){const atual=buscarTarefa(id);const campos={};for(const k of ['titulo','descricao','prioridade','concluida'])if(Object.hasOwn(body,k))campos[k]=body[k];const t=model({...atual,...campos}); return r.atualizar(atual.id,t);}
 export function removerTarefa(id){const t=buscarTarefa(id);r.remover(t.id);return t;}
 export const concluirTarefa=id=>atualizarTarefa(id,{concluida:true});
