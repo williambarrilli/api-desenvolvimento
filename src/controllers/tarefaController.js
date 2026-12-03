@@ -1,48 +1,25 @@
-import * as tarefaLogic from "../logic/tarefaLogic.js";
+const logic = require('../logic/tarefasLogic');
 
-
-export async function obterTarefa(request, response) {
-  try {
-    const tarefa = await tarefaLogic.obterTarefa();
-
-    return response.status(200).json(tarefa);
-  } catch (error) {
-    console.error(`Erro ao obter tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
-  }
+function responder(res, status, corpo) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(corpo));
 }
 
-export async function listarTarefas(request, response) {
-  try {
-    const tarefas = await tarefaLogic.listarTarefas();
-
-    return response.status(200).json(tarefas);
-  } catch (error) {
-    console.error(`Erro ao listar tarefas: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
-  }
-}
-
-export async function cadastrarTarefa(request, response) {
-  try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
-
-    return response.status(201).json(novaTarefa);
-  } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
+function criar(req, res) {
+  let texto = '';
+  req.on('data', (parte) => (texto += parte));
+  req.on('end', () => {
+    try {
+      const dados = JSON.parse(texto);
+      const tarefa = logic.criarTarefa(dados);
+      responder(res, 201, tarefa);
+    } catch (erro) {
+      if (erro instanceof SyntaxError || erro instanceof logic.ErroValidacao) {
+        return responder(res, 400, { erro: erro.message });
+      }
+      responder(res, 500, { erro: 'Erro interno' });
     }
-
-    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
-  }
+  });
 }
+
+module.exports = { criar };

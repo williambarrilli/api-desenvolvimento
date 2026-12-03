@@ -1,20 +1,27 @@
-import * as tarefaRepository from "../repositories/tarefaRepository.js";
+const repository = require('../repository/tarefasRepository');
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
-export function obterTarefa() {
-  return tarefaRepository.buscarPorId(1);
-}
+class ErroValidacao extends Error {}
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
-}
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+function criarTarefa(dados) {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
+    throw new ErroValidacao('Corpo da requisição inválido');
   }
-  return tarefaRepository.criar(novaTarefa);
+  if (typeof dados.titulo !== 'string' || dados.titulo.trim() === '') {
+    throw new ErroValidacao('O campo titulo é obrigatório');
+  }
+  if (dados.descricao !== undefined && typeof dados.descricao !== 'string') {
+    throw new ErroValidacao('descricao deve ser texto');
+  }
+  if (dados.concluida !== undefined && typeof dados.concluida !== 'boolean') {
+    throw new ErroValidacao('concluida deve ser true ou false');
+  }
+
+  return repository.criar({
+    titulo: dados.titulo.trim(),
+    descricao: dados.descricao ?? '',
+    prioridade: dados.prioridade ?? null,
+    concluida: dados.concluida ?? false,
+  });
 }
+
+module.exports = { criarTarefa, ErroValidacao };
