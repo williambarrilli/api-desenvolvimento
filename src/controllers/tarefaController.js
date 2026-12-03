@@ -1,48 +1,82 @@
-import * as tarefaLogic from "../logic/tarefaLogic.js";
-
-
-export async function obterTarefa(request, response) {
-  try {
-    const tarefa = await tarefaLogic.obterTarefa();
-
-    return response.status(200).json(tarefa);
-  } catch (error) {
-    console.error(`Erro ao obter tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+class TarefaController {
+  constructor(service) {
+    this.service = service;
+    this.criar = this.criar.bind(this);
+    this.listar = this.listar.bind(this);
+    this.remover = this.remover.bind(this);
+    this.concluir = this.concluir.bind(this);
   }
-}
 
-export async function listarTarefas(request, response) {
-  try {
-    const tarefas = await tarefaLogic.listarTarefas();
-
-    return response.status(200).json(tarefas);
-  } catch (error) {
-    console.error(`Erro ao listar tarefas: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+  criar(req, res) {
+    res.status(201).json(this.service.criar(req.body));
   }
-}
 
-export async function cadastrarTarefa(request, response) {
-  try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+  listar(req, res) {
+    res.status(200).json(this.service.listar());
+  }
 
-    return response.status(201).json(novaTarefa);
-  } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
+  remover(req, res, next) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id)) {
+        return res.status(400).json({ erro: 'ID inválido' });
+      }
+      const removida = this.service.remover(id);
+      return res.status(200).json(removida);
+    } catch (erro) {
+      return next(erro);
     }
-
-    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+  }
+  concluir(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ erro: 'ID inválido' });
+    }
+    const tarefa = this.service.concluir(id);
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    return next(erro);
   }
 }
+constructor(logic) {
+  this.logic = logic;
+  this.listar = this.listar.bind(this);
+  this.remover = this.remover.bind(this);
+  this.concluir = this.concluir.bind(this);
+}
+
+listar(req, res) {
+  try {
+    return res.status(200).json(this.logic.listar(req.query.concluida));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+
+remover(req, res) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ erro: 'ID inválido' });
+    }
+    return res.status(200).json(this.logic.remover(id));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+
+concluir(req, res) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ erro: 'ID inválido' });
+    }
+    return res.status(200).json(this.logic.concluir(id));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+}
+
+module.exports = TarefaController;
