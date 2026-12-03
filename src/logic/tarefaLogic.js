@@ -126,3 +126,20 @@ export async function concluirTarefa(id) {
 
   return tarefaRepository.atualizar(tarefa.id, { concluida: true });
 }
+
+// Conta as tarefas salvas: total, concluídas, pendentes e por prioridade.
+export async function obterResumo() {
+  const tarefas = await tarefaRepository.listar();
+  const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
+
+  return {
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade: {
+      baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+      media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+      alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+    },
+  };
+}

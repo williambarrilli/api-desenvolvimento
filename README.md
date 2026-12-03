@@ -121,6 +121,23 @@ curl "http://localhost:3000/tarefas?busca=sql"
 - `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
   `baixa`, `media` e `alta`.
 
+### `GET /tarefas/resumo`
+
+Mostra os números das tarefas salvas naquele momento:
+
+```bash
+curl http://localhost:3000/tarefas/resumo
+```
+
+```json
+{
+  "total": 3,
+  "concluidas": 1,
+  "pendentes": 2,
+  "porPrioridade": { "baixa": 1, "media": 1, "alta": 1 }
+}
+```
+
 ### `GET /tarefas/:id`
 
 Busca uma tarefa pelo id:
