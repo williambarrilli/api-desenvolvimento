@@ -40,9 +40,13 @@ export function concluirTarefa(request, response) {
   return responderAtualizacao(request.params.id, { concluida: true }, response);
 }
 
-async function responderAtualizacao(id, campos, response) {
+export function transferirTarefa(request, response) {
+  return responderAtualizacao(request.params.id, request.body ?? {}, response, tarefaLogic.transferirTarefa);
+}
+
+async function responderAtualizacao(id, campos, response, atualizar = tarefaLogic.atualizarTarefa) {
   try {
-    const tarefa = await tarefaLogic.atualizarTarefa(id, campos);
+    const tarefa = await atualizar(id, campos);
     if (tarefa === null) {
       return response.status(404).json({ mensagem: "Tarefa não encontrada" });
     }
@@ -50,7 +54,7 @@ async function responderAtualizacao(id, campos, response) {
     return response.status(200).json(tarefa);
   } catch (error) {
     if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
-      return response.status(400).json({ mensagem: error.message });
+      return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
     console.error(`Erro ao atualizar tarefa: ${error.message}`);

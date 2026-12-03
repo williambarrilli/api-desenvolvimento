@@ -112,6 +112,12 @@ A rota dispensa corpo e preserva os demais campos. Repetir a operação mantém
 a tarefa concluída. Um ID inválido retorna HTTP 400 e uma tarefa inexistente
 retorna HTTP 404.
 
+### `PATCH /tarefas/:id/usuario`
+
+Recebe `usuarioId` no corpo JSON e retorna HTTP 200 com a tarefa transferida.
+Os demais campos são preservados. Dados inválidos retornam HTTP 400 e
+tarefa ou usuário inexistente retorna HTTP 404.
+
 ### `DELETE /tarefas/:id`
 
 Remove uma tarefa e retorna HTTP 200 com o registro removido. Um ID inválido

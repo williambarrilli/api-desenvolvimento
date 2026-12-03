@@ -41,27 +41,42 @@ function validarCampos({ descricao, prioridade, concluida }) {
   }
 }
 
-export async function cadastrarTarefa({ titulo, descricao = "", prioridade = "media", usuarioId }) {
-  const tituloValidado = validarTitulo(titulo);
-  validarCampos({ descricao, prioridade });
+function validarUsuarioId(usuarioId) {
   if (!Number.isSafeInteger(usuarioId) || usuarioId < 1) {
     throw new DadosTarefaInvalidos("O campo usuarioId deve ser um inteiro positivo");
   }
+}
 
-  const tarefa = await tarefaRepository.criar({
-    titulo: tituloValidado, descricao, prioridade, concluida: false, usuarioId,
-  });
+function verificarUsuarioEncontrado(tarefa) {
   if (tarefa === undefined) {
     const erro = new DadosTarefaInvalidos("Usuário não encontrado");
     erro.status = 404;
     throw erro;
   }
+}
+
+export async function cadastrarTarefa({ titulo, descricao = "", prioridade = "media", usuarioId }) {
+  const tituloValidado = validarTitulo(titulo);
+  validarCampos({ descricao, prioridade });
+  validarUsuarioId(usuarioId);
+  const tarefa = await tarefaRepository.criar({
+    titulo: tituloValidado, descricao, prioridade, concluida: false, usuarioId,
+  });
+  verificarUsuarioEncontrado(tarefa);
   if (tarefa === null) {
     const erro = new DadosTarefaInvalidos("Já existe uma tarefa com esse título");
     erro.status = 409;
     throw erro;
   }
 
+  return tarefa;
+}
+
+export async function transferirTarefa(id, { usuarioId }) {
+  const numeroId = validarId(id);
+  validarUsuarioId(usuarioId);
+  const tarefa = await tarefaRepository.atualizar(numeroId, { usuarioId });
+  verificarUsuarioEncontrado(tarefa);
   return tarefa;
 }
 

@@ -28,6 +28,9 @@ export function atualizar(id, campos) {
     const tarefas = await ler();
     const indice = tarefas.findIndex((tarefa) => tarefa.id === id);
     if (indice === -1) return null;
+    if (campos.usuarioId !== undefined && !await usuarioRepository.buscarPorId(campos.usuarioId)) {
+      return undefined;
+    }
 
     const tarefa = { ...tarefas[indice], ...campos };
     tarefas[indice] = tarefa;
