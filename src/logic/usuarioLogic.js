@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 export class DadosUsuarioInvalidos extends Error {}
 
@@ -31,4 +32,12 @@ export function validarId(id) {
 
 export function buscarUsuarioPorId(id) {
   return usuarioRepository.buscarPorId(validarId(id));
+}
+
+export async function listarTarefasDoUsuario(id) {
+  const usuario = await buscarUsuarioPorId(id);
+  if (usuario === null) return null;
+
+  const tarefas = await tarefaRepository.ler();
+  return tarefas.filter((tarefa) => tarefa.usuarioId === usuario.id);
 }

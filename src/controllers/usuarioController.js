@@ -14,20 +14,28 @@ export async function cadastrarUsuario(request, response) {
   }
 }
 
-export async function buscarUsuarioPorId(request, response) {
+export function buscarUsuarioPorId(request, response) {
+  return responderConsulta(request.params.id, response, usuarioLogic.buscarUsuarioPorId);
+}
+
+export function listarTarefasDoUsuario(request, response) {
+  return responderConsulta(request.params.id, response, usuarioLogic.listarTarefasDoUsuario);
+}
+
+async function responderConsulta(id, response, consultar) {
   try {
-    const usuario = await usuarioLogic.buscarUsuarioPorId(request.params.id);
-    if (usuario === null) {
+    const resultado = await consultar(id);
+    if (resultado === null) {
       return response.status(404).json({ mensagem: "Usuário não encontrado" });
     }
 
-    return response.status(200).json(usuario);
+    return response.status(200).json(resultado);
   } catch (error) {
     if (error instanceof usuarioLogic.DadosUsuarioInvalidos) {
       return response.status(400).json({ mensagem: error.message });
     }
 
-    console.error(`Erro ao buscar usuário: ${error.message}`);
+    console.error(`Erro ao consultar usuário: ${error.message}`);
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }

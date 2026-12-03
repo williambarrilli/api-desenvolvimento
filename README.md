@@ -125,6 +125,11 @@ estiver cadastrado. A comparação ignora espaços nas pontas e diferenças de c
 Busca um usuário em `data/usuarios.json`. Retorna HTTP 200 com o registro,
 HTTP 400 para ID inválido e HTTP 404 para usuário inexistente.
 
+### `GET /usuarios/:id/tarefas`
+
+Retorna HTTP 200 com as tarefas do usuário, ou `[]` se não houver nenhuma.
+Um ID inválido retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:
