@@ -17,3 +17,24 @@ export function cadastrarTarefa(body) {
 
   return tarefaRepository.criar(tarefa);
 }
+
+// Busca uma tarefa pelo id. Id inválido é 400, tarefa que não existe é 404.
+export function buscarTarefaPorId(id) {
+  const numero = Number(id);
+
+  if (!Number.isInteger(numero) || numero <= 0) {
+    const erro = new Error("O id deve ser um número inteiro positivo");
+    erro.status = 400;
+    throw erro;
+  }
+
+  const tarefa = tarefaRepository.buscarPorId(numero);
+
+  if (!tarefa) {
+    const erro = new Error("Tarefa não encontrada");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefa;
+}
