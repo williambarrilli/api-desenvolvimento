@@ -1,5 +1,9 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
-import { ErroConflito, ErroValidacao } from "../logic/tarefaLogic.js";
+import {
+  ErroConflito,
+  ErroNaoEncontrado,
+  ErroValidacao,
+} from "../logic/erros.js";
 
 
 export async function obterTarefa(request, response) {
@@ -173,6 +177,10 @@ export async function cadastrarTarefa(request, response) {
   } catch (error) {
     if (error instanceof ErroConflito) {
       return response.status(409).json({ mensagem: error.message });
+    }
+
+    if (error instanceof ErroNaoEncontrado) {
+      return response.status(404).json({ mensagem: error.message });
     }
 
     if (error instanceof ErroValidacao) {

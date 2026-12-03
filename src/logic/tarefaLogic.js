@@ -1,18 +1,10 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
-
-export class ErroValidacao extends Error {
-  constructor(mensagem) {
-    super(mensagem);
-    this.name = "ErroValidacao";
-  }
-}
-
-export class ErroConflito extends Error {
-  constructor(mensagem) {
-    super(mensagem);
-    this.name = "ErroConflito";
-  }
-}
+import * as usuarioLogic from "./usuarioLogic.js";
+import {
+  ErroConflito,
+  ErroNaoEncontrado,
+  ErroValidacao,
+} from "./erros.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -107,11 +99,20 @@ export function concluirTarefa(id) {
 }
 
 export function cadastrarTarefa(body) {
+  if (!Number.isSafeInteger(body.usuarioId) || body.usuarioId <= 0) {
+    throw new ErroValidacao("O campo usuarioId deve ser um inteiro positivo");
+  }
+
+  if (!usuarioLogic.buscarUsuarioPorId(body.usuarioId)) {
+    throw new ErroNaoEncontrado("Usuário não encontrado");
+  }
+
   const novaTarefa = {
     titulo: body.titulo,
     descricao: body.descricao,
     prioridade: body.prioridade,
     concluida: body.concluida,
+    usuarioId: body.usuarioId,
   };
 
   if (
