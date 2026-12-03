@@ -39,3 +39,20 @@ export async function buscarPorId(id) {
 
   return usuarios.find((usuario) => usuario.id === id) ?? null;
 }
+
+// Cria o usuário com o próximo id e salva junto com os que já existiam.
+export async function criar(usuario) {
+  const usuarios = await ler();
+  const maiorId = usuarios.reduce((maior, atual) => Math.max(maior, atual.id), 0);
+
+  const novoUsuario = {
+    id: maiorId + 1,
+    nome: usuario.nome,
+    email: usuario.email,
+  };
+
+  usuarios.push(novoUsuario);
+  await salvar(usuarios);
+
+  return novoUsuario;
+}

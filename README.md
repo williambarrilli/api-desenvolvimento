@@ -211,6 +211,22 @@ curl -X PATCH http://localhost:3000/tarefas/1/concluir
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `POST /usuarios`
+
+Cadastra um usuário. `nome` e `email` são obrigatórios e o email precisa ter
+um formato válido (tipo `nome@dominio.com`). O `id` é gerado pela API.
+
+```bash
+curl -X POST http://localhost:3000/usuarios \
+  -H "Content-Type: application/json" \
+  -d '{"nome": "Carla", "email": "carla@email.com"}'
+```
+
+- `201`: usuário criado, retorna `id`, `nome` e `email`.
+- `400`: nome ou email faltando, ou email inválido.
+- `409`: já existe um usuário com esse email. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
+
 ### `GET /usuarios/:id`
 
 Busca um usuário pelo id:
@@ -243,6 +259,7 @@ npm run exemplo
 - `data/tarefa.json`: tarefas salvas.
 - `src/controllers/usuarioController.js`, `src/logic/usuarioLogic.js` e
   `src/repositories/usuarioRepository.js`: mesmas camadas, para usuários.
+- `src/models/usuario.js`: regras para cadastrar um usuário.
 - `data/usuarios.json`: usuários salvos.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
 - `data/banco.sql`: define tabelas e dados iniciais.
