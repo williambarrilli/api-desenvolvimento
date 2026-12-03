@@ -1,84 +1,102 @@
-// O repository é a única camada que conhece o banco e os comandos SQL.
-// As outras camadas trabalham apenas com objetos JavaScript.
-import db from "../database/conexao.js";
+// O repository mantém as tarefas persistidas em data/tarefa.json.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
-// O SQLite guarda booleanos como 0 e 1.
-// A API devolve esses valores como false e true.
-function mapearTarefa(linha) {
-  if (!linha) return null;
+const caminhoArquivo = fileURLToPath(
+  new URL("../../data/tarefa.json", import.meta.url),
+);
 
-  return {
-    ...linha,
-    concluida: linha.concluida === 1,
-  };
+function lerTarefas() {
+  return JSON.parse(fs.readFileSync(caminhoArquivo, "utf-8"));
 }
 
-// Retorna todas as tarefas ordenadas pelo id.
-export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+function salvarTarefas(tarefas) {
+  fs.writeFileSync(caminhoArquivo, `${JSON.stringify(tarefas, null, 2)}\n`);
+}
 
-  return tarefas.map(mapearTarefa);
+// Retorna todas as tarefas, possivelmente filtradas por concluida, prioridade e busca.
+export function listar({ concluida, prioridade, busca } = {}) {
+  const tarefas = lerTarefas();
+  const termo = busca?.toLowerCase();
+
+  return tarefas.filter(
+    (tarefa) =>
+      (concluida === undefined || tarefa.concluida === concluida) &&
+      (prioridade === undefined || tarefa.prioridade === prioridade) &&
+      (termo === undefined || tarefa.titulo.toLowerCase().includes(termo)),
+  );
+}
+
+export function resumir() {
+  const tarefas = lerTarefas();
+  const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
+  const porPrioridade = {
+    baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+    media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+    alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+  };
+
+  return {
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade,
+  };
 }
 
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
-  // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
-  const tarefa = db.prepare("SELECT * FROM tarefas WHERE id = ?").get(id);
-
-  return mapearTarefa(tarefa);
+  return lerTarefas().find((tarefa) => tarefa.id === Number(id)) ?? null;
 }
 
-// Cria uma tarefa e retorna o registro completo com o id gerado pelo banco.
+// Cria uma tarefa e retorna o registro completo com o id gerado.
 export function criar(tarefa) {
-  const resultado = db
-    .prepare(
-      `
-      INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
-    `,
-    )
-    .run(
-      tarefa.titulo,
-      tarefa.descricao ?? null,
-      tarefa.prioridade ?? null,
-      tarefa.concluida ? 1 : 0,
-    );
+  const tarefas = lerTarefas();
+  const proximoId = tarefas.reduce(
+    (maiorId, item) => Math.max(maiorId, item.id),
+    0,
+  ) + 1;
+  const novaTarefa = {
+    id: proximoId,
+    titulo: tarefa.titulo,
+    descricao: tarefa.descricao ?? null,
+    prioridade: tarefa.prioridade ?? null,
+    concluida: Boolean(tarefa.concluida),
+    usuarioId: tarefa.usuarioId,
+  };
 
-  return buscarPorId(Number(resultado.lastInsertRowid));
+  tarefas.push(novaTarefa);
+  salvarTarefas(tarefas);
+
+  return novaTarefa;
 }
 
-// Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
+// Atualiza uma tarefa e retorna o registro atualizado ou null se não existir.
 export function atualizar(id, tarefa) {
-  const tarefaAtual = buscarPorId(id);
+  const tarefas = lerTarefas();
+  const indice = tarefas.findIndex((item) => item.id === Number(id));
 
-  if (!tarefaAtual) return null;
+  if (indice === -1) return null;
 
-  // O SQL é fixo: cada ? recebe um valor na mesma ordem dos campos.
-  // A leitura anterior mantém compatibilidade com atualizações parciais.
-  const dados = { ...tarefaAtual, ...tarefa };
+  tarefas[indice] = {
+    ...tarefas[indice],
+    ...tarefa,
+    id: tarefas[indice].id,
+  };
+  salvarTarefas(tarefas);
 
-  db.prepare(
-    `
-    UPDATE tarefas
-    SET titulo = ?, descricao = ?, prioridade = ?, concluida = ?, usuarioId = ?
-    WHERE id = ?
-  `,
-  ).run(
-    dados.titulo,
-    dados.descricao ?? null,
-    dados.prioridade ?? null,
-    dados.concluida ? 1 : 0,
-    dados.usuarioId ?? null,
-    id,
-  );
-
-  return buscarPorId(id);
+  return tarefas[indice];
 }
 
-// Remove uma tarefa e informa se alguma linha foi removida.
+// Remove uma tarefa e retorna os dados removidos ou null se não existir.
 export function remover(id) {
-  const resultado = db.prepare("DELETE FROM tarefas WHERE id = ?").run(id);
+  const tarefas = lerTarefas();
+  const indice = tarefas.findIndex((tarefa) => tarefa.id === Number(id));
 
-  return resultado.changes > 0;
+  if (indice === -1) return null;
+
+  const [removida] = tarefas.splice(indice, 1);
+  const restantes = tarefas;
+  salvarTarefas(restantes);
+  return removida;
 }
