@@ -1,54 +1,6 @@
-import * as tarefaRepository from "../repositories/tarefaRepository.js";
-import * as usuarioRepository from "../repositories/usuarioRepository.js";
-
-function erroValidacao(mensagem) {
-  return Object.assign(new Error(mensagem), { status: 400 });
-}
-
-export function cadastrarUsuario(body) {
-  const { nome, email } = body ?? {};
-  if (typeof nome !== "string" || !nome.trim()) {
-    throw erroValidacao("O campo nome é obrigatório");
-  }
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    throw erroValidacao("Informe um email válido");
-  }
-  if (usuarioRepository.buscarPorEmail(email.trim())) {
-    throw Object.assign(new Error("Email já cadastrado"), { status: 409 });
-  }
-  return usuarioRepository.criar(nome.trim(), email.trim());
-}
-
-export function listarUsuarios() {
-  return usuarioRepository.listar();
-}
-
-export function buscarUsuarioPorId(id) {
-  if (typeof id !== "string" || !/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
-    throw erroValidacao("ID inválido");
-  }
-  const usuario = usuarioRepository.buscarPorId(Number(id));
-  if (!usuario) {
-    throw Object.assign(new Error("Usuário não encontrado"), { status: 404 });
-  }
-  return usuario;
-}
-
-export function listarTarefasDoUsuario(id) {
-  const usuario = buscarUsuarioPorId(id);
-  return tarefaRepository.listarPorUsuario(usuario.id);
-}
-
-export function excluirUsuario(id) {
-  const usuario = buscarUsuarioPorId(id);
-  if (tarefaRepository.listarPorUsuario(usuario.id).length > 0) {
-    throw Object.assign(new Error("Usuário possui tarefas vinculadas"), { status: 409 });
-  }
-  usuarioRepository.remover(usuario.id);
-  return { mensagem: "Usuário excluído com sucesso" };
-}
-
-export function obterResumoDoUsuario(id) {
-  const usuario = buscarUsuarioPorId(id);
-  return tarefaRepository.obterResumoPorUsuario(usuario.id);
-}
+import * as r from '../repositories/usuarioRepository.js';
+import {falha,buscarUsuario,tarefasUsuario,resumoUsuario} from './tarefaLogic.js';
+export {buscarUsuario,tarefasUsuario,resumoUsuario};
+export const listarUsuarios=()=>r.listar();
+export function cadastrarUsuario({nome,email}){if(typeof nome!=='string'||!nome.trim()||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email.trim()))falha(400,'Nome ou email inválido');email=email.trim().toLowerCase();if(r.listar().some(u=>u.email.trim().toLowerCase()===email))falha(409,'Email duplicado');return r.criar({nome:nome.trim(),email});}
+export function removerUsuario(id){const u=buscarUsuario(id);if(tarefasUsuario(id).length)falha(409,'Usuário possui tarefas');r.remover(u.id);return u;}

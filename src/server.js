@@ -1,8 +1,8 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import * as tarefaController from "./controllers/tarefaController.js";
-import * as usuarioController from "./controllers/usuarioController.js";
 
+import * as usuarioController from "./controllers/usuarioController.js";
 const app = express();
 const PORTA = Number(process.env.PORT || 3000);
 
@@ -28,17 +28,21 @@ app.use((request, response, next) => {
 app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
-app.get("/tarefas/resumo", tarefaController.obterResumo);
 app.get("/tarefas", tarefaController.listarTarefas);
+
+app.get("/tarefas/resumo", tarefaController.resumo);
+app.get("/tarefas/:id", tarefaController.buscarTarefa);
 app.post("/tarefas", tarefaController.cadastrarTarefa);
-app.patch("/tarefas/:id/usuario", tarefaController.transferirUsuario);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
+app.delete("/tarefas/:id", tarefaController.removerTarefa);
+app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
+app.patch("/tarefas/:id/usuario", tarefaController.transferirTarefa);
 app.get("/usuarios", usuarioController.listarUsuarios);
-app.get("/usuarios/:id/tarefas", usuarioController.listarTarefasDoUsuario);
-app.get("/usuarios/:id/resumo", usuarioController.obterResumoDoUsuario);
-app.get("/usuarios/:id", usuarioController.buscarUsuarioPorId);
 app.post("/usuarios", usuarioController.cadastrarUsuario);
-app.delete("/usuarios/:id", usuarioController.excluirUsuario);
+app.get("/usuarios/:id", usuarioController.buscarUsuario);
+app.get("/usuarios/:id/tarefas", usuarioController.tarefasUsuario);
+app.get("/usuarios/:id/resumo", usuarioController.resumoUsuario);
+app.delete("/usuarios/:id", usuarioController.removerUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {
