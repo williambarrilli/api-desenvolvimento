@@ -70,16 +70,20 @@ export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }
   return tarefaRepository.atualizar(numeroId, campos);
 }
 
-export async function listarTarefas(concluida) {
-  if (concluida === undefined) return tarefaRepository.ler();
-
-  if (concluida !== "true" && concluida !== "false") {
+export async function listarTarefas(concluida, prioridade) {
+  if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     throw new DadosTarefaInvalidos("O filtro concluida deve ser true ou false");
   }
 
+  validarCampos({ prioridade });
   const tarefas = await tarefaRepository.ler();
+  if (concluida === undefined && prioridade === undefined) return tarefas;
+
   const estado = concluida === "true";
-  return tarefas.filter((tarefa) => tarefa.concluida === estado);
+  return tarefas.filter((tarefa) =>
+    (concluida === undefined || tarefa.concluida === estado) &&
+    (prioridade === undefined || tarefa.prioridade === prioridade),
+  );
 }
 
 export async function obterTarefa() {

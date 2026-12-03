@@ -63,6 +63,11 @@ Use `?concluida=true` para listar as tarefas concluídas ou
 `?concluida=false` para listar as pendentes. Sem o parâmetro, a rota lista
 todas as tarefas. Um valor inválido ou um parâmetro repetido retorna HTTP 400.
 
+Use `?prioridade=baixa`, `?prioridade=media` ou `?prioridade=alta` para
+filtrar por prioridade. Os filtros podem ser combinados, por exemplo
+`?prioridade=alta&concluida=false`. Uma prioridade inválida ou repetida
+retorna HTTP 400.
+
 ### `GET /tarefas/:id`
 
 Retorna HTTP 200 com a tarefa encontrada. Um ID inválido retorna HTTP 400
