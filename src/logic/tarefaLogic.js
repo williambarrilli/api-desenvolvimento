@@ -1,20 +1,34 @@
-import * as tarefaRepository from "../repositories/tarefaRepository.js";
+const repository = require('../repositories/tarefas-repository');
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
-export function obterTarefa() {
-  return tarefaRepository.buscarPorId(1);
-}
+function criarTarefa({ titulo, descricao, prioridade, concluida } = {}) {
+  if (typeof titulo !== 'string' || titulo.trim() === '') return null;
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+  const tarefas = repository.listar();
+  const tarefa = {
+    id: tarefas.length ? Math.max(...tarefas.map(t => t.id)) + 1 : 1,
+    titulo: titulo.trim(),
+    descricao: descricao ?? '',
+    prioridade: prioridade ?? null,
+    concluida: concluida ?? false,
+  };
+
+  return repository.criar(tarefa);
 }
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+function listarTarefas() {
+  return repository.listar();
+}
+function buscarTarefa(idRecebido) {
+  // aceita só inteiro positivo: "1" ok, "abc", "-1", "0", "1.5", "2abc" não
+  if (!/^[1-9]\d*$/.test(String(idRecebido))) {
+    return { erro: 'ID_INVALIDO' };
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  const tarefa = repository.buscarPorId(Number(idRecebido));
+  if (!tarefa) return { erro: 'NAO_ENCONTRADA' };
+
+  return { tarefa };
 }
+
+module.exports = { criarTarefa, listarTarefas, buscarTarefa };
+module.exports = { criarTarefa, listarTarefas };
+module.exports = { criarTarefa };

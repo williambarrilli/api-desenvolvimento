@@ -1,48 +1,26 @@
-import * as tarefaLogic from "../logic/tarefaLogic.js";
+const logic = require('../logic/tarefas-logic');
 
+function criar(req, res) {
+  const tarefa = logic.criarTarefa(req.body);
+  if (!tarefa) return res.status(400).json({ erro: 'titulo é obrigatório' });
+  return res.status(201).json(tarefa);
+}
+function listar(req, res) {
+  const tarefas = logic.listarTarefas();
+  return res.status(200).json(tarefas);
+}
+function buscarPorId(req, res) {
+  const resultado = logic.buscarTarefa(req.params.id);
 
-export async function obterTarefa(request, response) {
-  try {
-    const tarefa = await tarefaLogic.obterTarefa();
-
-    return response.status(200).json(tarefa);
-  } catch (error) {
-    console.error(`Erro ao obter tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+  if (resultado.erro === 'ID_INVALIDO') {
+    return res.status(400).json({ erro: 'id deve ser um inteiro positivo' });
   }
+  if (resultado.erro === 'NAO_ENCONTRADA') {
+    return res.status(404).json({ erro: 'tarefa não encontrada' });
+  }
+  return res.status(200).json(resultado.tarefa);
 }
 
-export async function listarTarefas(request, response) {
-  try {
-    const tarefas = await tarefaLogic.listarTarefas();
-
-    return response.status(200).json(tarefas);
-  } catch (error) {
-    console.error(`Erro ao listar tarefas: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
-  }
-}
-
-export async function cadastrarTarefa(request, response) {
-  try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
-
-    return response.status(201).json(novaTarefa);
-  } catch (error) {
-    if (error) {
-      return response.status(400).json({ mensagem: error.message });
-    }
-
-    console.error(`Erro ao cadastrar tarefa: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
-  }
-}
+module.exports = { criar, listar, buscarPorId };
+module.exports = { criar, listar };
+module.exports = { criar };
