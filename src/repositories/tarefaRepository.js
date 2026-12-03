@@ -20,6 +20,15 @@ export function listar() {
   return tarefas.map(mapearTarefa);
 }
 
+// Retorna só as tarefas concluídas (true) ou só as pendentes (false).
+export function listarPorConclusao(concluida) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE concluida = ? ORDER BY id")
+    .all(concluida ? 1 : 0);
+
+  return tarefas.map(mapearTarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
@@ -34,8 +43,8 @@ export function criar(tarefa) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -43,6 +52,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
