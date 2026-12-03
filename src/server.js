@@ -34,5 +34,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`API disponível em http://localhost:${PORTA}`);
   });
 }
+const tarefasController = require('./controllers/tarefas-controller');
+
+// depois do app.use(express.json()):
+app.post('/tarefas', tarefasController.criar);
 
 export default app;
