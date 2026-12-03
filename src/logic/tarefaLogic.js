@@ -5,6 +5,10 @@ export function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
 }
 
+export function buscarTarefaPorId(id) {
+  return tarefaRepository.buscarPorId(id);
+}
+
 // A logic coordena a consulta; somente o repository conhece o SQL.
 export function listarTarefas() {
   return tarefaRepository.listar();
