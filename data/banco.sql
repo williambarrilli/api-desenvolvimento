@@ -22,9 +22,13 @@ INSERT OR IGNORE INTO usuarios (id, nome, email) VALUES
   (1, 'Ana', 'ana@email.com'),
   (2, 'Bruno', 'bruno@email.com');
 
-INSERT OR IGNORE INTO tarefas
-  (id, titulo, descricao, prioridade, concluida)
-VALUES
-  (1, 'Aprender Express', 'Implementar a primeira tarefa da API', 'media', 0),
-  (2, 'Estudar SQL', 'Revisar SELECT, INSERT e UPDATE', 'alta', 1),
-  (3, 'Migrar o repository', 'Trocar o arquivo JSON pelo SQLite', 'baixa', 0);
+-- A sequência é preservada mesmo quando todas as tarefas são removidas.
+WITH iniciais(id, titulo, descricao, prioridade, concluida) AS (
+  VALUES
+    (1, 'Aprender Express', 'Implementar a primeira tarefa da API', 'media', 0),
+    (2, 'Estudar SQL', 'Revisar SELECT, INSERT e UPDATE', 'alta', 1),
+    (3, 'Migrar o repository', 'Trocar o arquivo JSON pelo SQLite', 'baixa', 0)
+)
+INSERT INTO tarefas (id, titulo, descricao, prioridade, concluida)
+SELECT id, titulo, descricao, prioridade, concluida FROM iniciais
+WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'tarefas');

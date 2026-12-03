@@ -78,11 +78,34 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Retorna HTTP 200 com um array de tarefas do SQLite, ordenado pelo ID.
+O campo `concluida` é um booleano. Se não houver tarefas, retorna `[]`.
 
 ```bash
 curl http://localhost:3000/tarefas
 ```
+
+### `GET /tarefas/:id`
+
+Retorna HTTP 200 com a tarefa encontrada. Um ID inválido retorna HTTP 400 e
+uma tarefa inexistente retorna HTTP 404.
+
+### `PATCH /tarefas/:id`
+
+Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e
+`concluida`, preservando os demais. Retorna HTTP 200 com a tarefa atualizada,
+HTTP 400 para dados inválidos e HTTP 404 para tarefa inexistente.
+
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída no SQLite e retorna HTTP 200 com a tarefa.
+A rota dispensa corpo e preserva os demais campos. Um ID inválido retorna
+HTTP 400 e uma tarefa inexistente retorna HTTP 404.
+
+### `DELETE /tarefas/:id`
+
+Retorna HTTP 200 com a tarefa removida. Um ID inválido retorna HTTP 400 e uma
+tarefa inexistente retorna HTTP 404.
 
 ## Exemplo direto do repository
 
@@ -106,10 +129,7 @@ npm run exemplo
 
 ## Sugestões de atividades
 
-- Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `POST /tarefas` para cadastrar uma tarefa.
-- Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
-- Criar `DELETE /tarefas/:id` para remover uma tarefa.
 - Criar um `usuarioRepository` para a tabela `usuarios`.
 - Adicionar testes automatizados para controller, logic e repository.
 - Criar filtros por conclusão, prioridade ou usuário.

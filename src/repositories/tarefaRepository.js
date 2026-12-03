@@ -15,7 +15,9 @@ function mapearTarefa(linha) {
 
 // Retorna todas as tarefas ordenadas pelo id.
 export function listar() {
-  const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
+  const tarefas = db.prepare(
+    "SELECT id, titulo, descricao, prioridade, concluida FROM tarefas ORDER BY id",
+  ).all();
 
   return tarefas.map(mapearTarefa);
 }
@@ -49,36 +51,36 @@ export function criar(tarefa) {
 }
 
 // Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
-export function atualizar(id, tarefa) {
-  const tarefaAtual = buscarPorId(id);
-
-  if (!tarefaAtual) return null;
-
-  // O SQL é fixo: cada ? recebe um valor na mesma ordem dos campos.
-  // A leitura anterior mantém compatibilidade com atualizações parciais.
-  const dados = { ...tarefaAtual, ...tarefa };
-
-  db.prepare(
+export function atualizar(id, { titulo, descricao, prioridade, concluida }) {
+  const tarefa = db.prepare(
     `
     UPDATE tarefas
-    SET titulo = ?, descricao = ?, prioridade = ?, concluida = ?, usuarioId = ?
-    WHERE id = ?
-  `,
-  ).run(
-    dados.titulo,
-    dados.descricao ?? null,
-    dados.prioridade ?? null,
-    dados.concluida ? 1 : 0,
-    dados.usuarioId ?? null,
-    id,
-  );
+    SET titulo = COALESCE($titulo, titulo),
+        descricao = CASE WHEN $alterarDescricao THEN $descricao ELSE descricao END,
+        prioridade = CASE WHEN $alterarPrioridade THEN $prioridade ELSE prioridade END,
+        concluida = COALESCE($concluida, concluida)
+    WHERE id = $id
+    RETURNING *
+    `,
+  ).get({
+    $id: id,
+    $titulo: titulo ?? null,
+    $alterarDescricao: Number(descricao !== undefined),
+    $descricao: descricao ?? null,
+    $alterarPrioridade: Number(prioridade !== undefined),
+    $prioridade: prioridade ?? null,
+    $concluida: concluida === undefined ? null : Number(concluida),
+  });
 
-  return buscarPorId(id);
+  return mapearTarefa(tarefa);
 }
 
 // Remove uma tarefa e informa se alguma linha foi removida.
 export function remover(id) {
-  const resultado = db.prepare("DELETE FROM tarefas WHERE id = ?").run(id);
+  return removerPorId(id) !== null;
+}
 
-  return resultado.changes > 0;
+export function removerPorId(id) {
+  const tarefa = db.prepare("DELETE FROM tarefas WHERE id = ? RETURNING *").get(id);
+  return mapearTarefa(tarefa);
 }
