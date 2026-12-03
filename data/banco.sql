@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
 CREATE TABLE IF NOT EXISTS tarefas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   titulo TEXT NOT NULL,
+  usuarioId INTEGER REFERENCES usuarios(id),
   descricao TEXT,
   prioridade TEXT CHECK (prioridade IN ('baixa', 'media', 'alta')),
   concluida INTEGER NOT NULL DEFAULT 0 CHECK (concluida IN (0, 1))
