@@ -24,7 +24,7 @@ export async function listarTarefas(request, response) {
     console.error(`Erro ao listar  as tarefas: ${error.message}`);
 
     return response.status(500).json({
-      mensagem: "Erro interno do servidor",
+      mensagem: "Erro interno do servido",
     });
   }
 }
