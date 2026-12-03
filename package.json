@@ -21,11 +21,19 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
     "nodemon": "^3.1.14"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/williambarrilli/api-desenvolvimento.git"
+  },
+  "bugs": {
+    "url": "https://github.com/williambarrilli/api-desenvolvimento/issues"
+  },
+  "homepage": "https://github.com/williambarrilli/api-desenvolvimento#readme"
 }
