@@ -70,19 +70,25 @@ export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }
   return tarefaRepository.atualizar(numeroId, campos);
 }
 
-export async function listarTarefas(concluida, prioridade) {
+export async function listarTarefas(concluida, prioridade, busca) {
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     throw new DadosTarefaInvalidos("O filtro concluida deve ser true ou false");
   }
 
   validarCampos({ prioridade });
+  if (busca !== undefined && typeof busca !== "string") {
+    throw new DadosTarefaInvalidos("Informe o parâmetro busca uma única vez");
+  }
+
+  const termo = busca?.trim().toLowerCase();
   const tarefas = await tarefaRepository.ler();
-  if (concluida === undefined && prioridade === undefined) return tarefas;
+  if (concluida === undefined && prioridade === undefined && !termo) return tarefas;
 
   const estado = concluida === "true";
   return tarefas.filter((tarefa) =>
     (concluida === undefined || tarefa.concluida === estado) &&
-    (prioridade === undefined || tarefa.prioridade === prioridade),
+    (prioridade === undefined || tarefa.prioridade === prioridade) &&
+    (!termo || tarefa.titulo.toLowerCase().includes(termo)),
   );
 }
 

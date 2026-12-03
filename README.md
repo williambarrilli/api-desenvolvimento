@@ -68,6 +68,11 @@ filtrar por prioridade. Os filtros podem ser combinados, por exemplo
 `?prioridade=alta&concluida=false`. Uma prioridade inválida ou repetida
 retorna HTTP 400.
 
+Use `?busca=express` para encontrar um trecho literal do título, ignorando
+maiúsculas, minúsculas e espaços nas extremidades da busca. O parâmetro pode
+ser combinado com os demais filtros. Uma busca vazia mantém os demais filtros,
+e repetir `busca` retorna HTTP 400.
+
 ### `GET /tarefas/:id`
 
 Retorna HTTP 200 com a tarefa encontrada. Um ID inválido retorna HTTP 400
