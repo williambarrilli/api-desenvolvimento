@@ -5,7 +5,7 @@ export class Tarefa {
   constructor({
     id,
     titulo,
-    descricao = "",
+    descricao = null,
     prioridade = "media",
     concluida = false,
     usuarioId = null,
@@ -21,8 +21,18 @@ export class Tarefa {
       );
     }
 
-    if (descricao !== null && typeof descricao !== "string") {
-      throw new Error("O campo descricao deve ser um texto");
+    // A descrição é opcional. Vazia ou só com espaços vira null.
+    let descricaoFinal = null;
+    if (descricao !== null) {
+      if (typeof descricao !== "string") {
+        throw new Error("O campo descricao deve ser um texto");
+      }
+
+      descricaoFinal = descricao.trim() === "" ? null : descricao.trim();
+    }
+
+    if (descricaoFinal !== null && descricaoFinal.length > 200) {
+      throw new Error("A descricao deve ter no máximo 200 caracteres");
     }
 
     if (typeof concluida !== "boolean") {
@@ -31,7 +41,7 @@ export class Tarefa {
 
     this.id = id;
     this.titulo = titulo.trim();
-    this.descricao = descricao;
+    this.descricao = descricaoFinal;
     this.prioridade = prioridade;
     this.concluida = concluida;
     this.usuarioId = usuarioId;
