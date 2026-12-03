@@ -155,19 +155,22 @@ curl http://localhost:3000/tarefas/1
 
 ### `POST /tarefas`
 
-Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
-`prioridade` (`baixa`, `media` ou `alta`) e `concluida` (`true` ou `false`)
-são opcionais. O `id` é gerado pela API (o maior id + 1).
+Cadastra uma tarefa nova para um usuário. `titulo` e `usuarioId` são
+obrigatórios; `descricao`, `prioridade` (`baixa`, `media` ou `alta`) e
+`concluida` (`true` ou `false`) são opcionais. O `id` é gerado pela API (o
+maior id + 1).
 
 ```bash
 curl -X POST http://localhost:3000/tarefas \
   -H "Content-Type: application/json" \
-  -d '{"titulo": "Estudar POO", "prioridade": "alta"}'
+  -d '{"titulo": "Estudar POO", "prioridade": "alta", "usuarioId": 1}'
 ```
 
-- `201`: tarefa criada, retorna a tarefa com o `id`.
+- `201`: tarefa criada, retorna a tarefa com o `id` e o `usuarioId`.
 - `400`: título vazio ou só com espaços, prioridade inválida, `descricao` que
-  não é texto ou `concluida` que não é booleano.
+  não é texto, `concluida` que não é booleano, `usuarioId` faltando ou que não
+  é um número inteiro positivo.
+- `404`: não existe usuário com esse `usuarioId`.
 - `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
   do começo e do fim e não diferencia maiúsculas de minúsculas.
 

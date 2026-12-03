@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import { Tarefa } from "../models/tarefa.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa salva.
@@ -52,6 +53,21 @@ export async function listarTarefas(filtros = {}) {
 // O model valida os dados antes de salvar no arquivo.
 export async function cadastrarTarefa(body) {
   const tarefa = new Tarefa(body);
+
+  // Toda tarefa nova precisa ser de um usuário que existe.
+  if (body.usuarioId === undefined || body.usuarioId === null) {
+    throw new Error("O campo usuarioId é obrigatório");
+  }
+
+  if (!Number.isInteger(body.usuarioId) || body.usuarioId <= 0) {
+    throw new Error("O campo usuarioId deve ser um número inteiro positivo");
+  }
+
+  if (!(await usuarioRepository.buscarPorId(body.usuarioId))) {
+    const erro = new Error("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
 
   // Não deixa cadastrar duas tarefas com o mesmo título (ignora espaços e maiúsculas).
   const tituloNovo = tarefa.titulo.trim().toLowerCase();
