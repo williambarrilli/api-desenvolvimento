@@ -95,6 +95,16 @@ curl http://localhost:3000/tarefas
 - `200`: array com todas as tarefas salvas em `data/tarefa.json`. Se não tiver
   nenhuma tarefa (ou o arquivo não existir), volta `[]`.
 
+Dá para filtrar pela conclusão com `?concluida=true` (só as concluídas) ou
+`?concluida=false` (só as pendentes). O filtro só muda a resposta, o arquivo
+continua igual:
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+```
+
+- `400`: `concluida` com valor diferente de `true` ou `false`.
+
 ### `GET /tarefas/:id`
 
 Busca uma tarefa pelo id:

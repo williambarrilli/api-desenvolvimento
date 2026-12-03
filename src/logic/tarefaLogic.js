@@ -7,8 +7,23 @@ export async function obterTarefa() {
 }
 
 // A logic coordena a consulta; só o repository mexe no arquivo.
-export async function listarTarefas() {
-  return tarefaRepository.listar();
+// Se vier ?concluida=true ou ?concluida=false, filtra pela conclusão.
+export async function listarTarefas(filtros = {}) {
+  const { concluida } = filtros;
+
+  if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
+    const erro = new Error("O filtro concluida deve ser true ou false");
+    erro.status = 400;
+    throw erro;
+  }
+
+  let tarefas = await tarefaRepository.listar();
+
+  if (concluida !== undefined) {
+    tarefas = tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+  }
+
+  return tarefas;
 }
 
 // O model valida os dados antes de salvar no arquivo.
