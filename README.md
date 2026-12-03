@@ -196,6 +196,20 @@ curl -X PATCH http://localhost:3000/tarefas/1/concluir
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `POST /usuarios`
+
+Cadastra um usuário. `nome` e `email` são obrigatórios e o email precisa ter
+um formato válido (tipo `nome@dominio.com`). O `id` é gerado pelo banco.
+
+```bash
+curl -X POST http://localhost:3000/usuarios \
+  -H "Content-Type: application/json" \
+  -d '{"nome": "Carla", "email": "carla@email.com"}'
+```
+
+- `201`: usuário criado, retorna `id`, `nome` e `email`.
+- `400`: nome ou email faltando, ou email inválido.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -211,6 +225,9 @@ npm run exemplo
 - `src/controllers/tarefaController.js`: traduz requisições e respostas HTTP.
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
 - `src/models/tarefa.js`: modelo disponível para as próximas atividades.
+- `src/models/usuario.js`: regras para cadastrar um usuário.
+- `src/controllers/usuarioController.js`, `src/logic/usuarioLogic.js` e
+  `src/repositories/usuarioRepository.js`: mesmas camadas, para usuários.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
