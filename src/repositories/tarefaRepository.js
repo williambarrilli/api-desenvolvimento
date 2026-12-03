@@ -58,6 +58,15 @@ export function buscarPorTituloIgual(titulo) {
   return mapearTarefa(tarefa);
 }
 
+// Retorna só as tarefas de um usuário.
+export function listarPorUsuario(usuarioId) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE usuarioId = ? ORDER BY id")
+    .all(usuarioId);
+
+  return tarefas.map(mapearTarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.

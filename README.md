@@ -236,6 +236,18 @@ curl http://localhost:3000/usuarios/1
 - `400`: o id não é um número inteiro positivo.
 - `404`: não existe usuário com esse id.
 
+### `GET /usuarios/:id/tarefas`
+
+Lista só as tarefas do usuário informado:
+
+```bash
+curl http://localhost:3000/usuarios/1/tarefas
+```
+
+- `200`: array com as tarefas do usuário (vazio se ele não tiver nenhuma).
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

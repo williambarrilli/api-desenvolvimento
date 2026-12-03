@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 import { Usuario } from "../models/usuario.js";
 
 export function listarUsuarios() {
@@ -38,4 +39,11 @@ export function buscarUsuarioPorId(id) {
   }
 
   return usuario;
+}
+
+// Lista as tarefas de um usuário. Antes confere se o usuário existe (400/404).
+export function listarTarefasDoUsuario(id) {
+  const usuario = buscarUsuarioPorId(id);
+
+  return tarefaRepository.listarPorUsuario(usuario.id);
 }

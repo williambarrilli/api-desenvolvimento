@@ -33,3 +33,13 @@ export async function buscarUsuarioPorId(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function listarTarefasDoUsuario(request, response) {
+  try {
+    const tarefas = await usuarioLogic.listarTarefasDoUsuario(request.params.id);
+
+    return response.status(200).json(tarefas);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
