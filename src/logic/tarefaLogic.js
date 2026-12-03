@@ -41,12 +41,6 @@ export function listarTarefas(filtros = {}) {
       erro.status = 400;
       throw erro;
     }
-
-    if (!usuarioRepository.buscarPorId(idDoUsuario)) {
-      const erro = new Error("Usuário não encontrado");
-      erro.status = 404;
-      throw erro;
-    }
   }
 
   // Busca no banco pelo primeiro filtro que veio...

@@ -117,7 +117,9 @@ curl "http://localhost:3000/tarefas?usuarioId=1&concluida=false"
 - `400`: `concluida` diferente de `true`/`false`, `prioridade` diferente de
   `baixa`, `media` e `alta`, ou `usuarioId` que não é um número inteiro
   positivo.
-- `404`: o `usuarioId` informado não existe.
+
+Se o `usuarioId` não tiver nenhuma tarefa (ou o usuário não existir), a
+resposta é `200` com `[]`.
 
 ### `GET /tarefas/resumo`
 
