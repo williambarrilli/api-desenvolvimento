@@ -1,6 +1,11 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
-export class ErroValidacao extends Error {}
+export class ErroValidacao extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.name = "ErroValidacao";
+  }
+}
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -60,6 +65,14 @@ export function atualizarTarefa(id, dados) {
 
 export function removerTarefa(id) {
   return tarefaRepository.remover(id);
+}
+
+export function concluirTarefa(id) {
+  const tarefa = tarefaRepository.buscarPorId(id);
+
+  if (!tarefa || tarefa.concluida) return tarefa;
+
+  return tarefaRepository.atualizar(id, { concluida: true });
 }
 
 export function cadastrarTarefa(body) {
