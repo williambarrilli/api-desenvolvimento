@@ -1,10 +1,11 @@
 # API de desenvolvimento
 
 API em Express para os alunos praticarem desenvolvimento por User Stories.
-O projeto usa SQLite e mantém o fluxo em camadas:
+Nesta versão as tarefas ficam salvas no arquivo `data/tarefa.json`, mantendo o
+fluxo em camadas:
 
 ```text
-server -> controller -> logic -> repository -> data/banco.db
+server -> controller -> logic -> repository -> data/tarefa.json
 ```
 
 ## Fluxo visual
@@ -15,11 +16,11 @@ flowchart LR
     servidor --> controller["Controller"]
     controller --> logic["Logic"]
     logic --> repository["Repository"]
-    repository <-->|"SQL"| banco[("data/banco.db")]
+    repository <-->|"lê e grava"| arquivo[("data/tarefa.json")]
 ```
 
 O controller traduz HTTP, a logic coordena o caso de uso e o repository
-executa os comandos SQL. Cada camada tem uma responsabilidade clara.
+lê e grava o arquivo JSON. Cada camada tem uma responsabilidade clara.
 
 ## Pré-requisito
 
@@ -66,11 +67,21 @@ O arquivo `data/banco.sql` cria as tabelas e os dados iniciais. A conexão
 Para voltar aos dados iniciais, pare a API, remova `data/banco.db` e inicie
 novamente.
 
+## Dados em JSON
+
+O arquivo `data/tarefa.json` guarda o array de tarefas. O
+`tarefaRepository` lê o arquivo inteiro, altera o array e grava de volta,
+então as tarefas que já existiam são preservadas. Para voltar aos dados
+iniciais, use `git restore data/tarefa.json`.
+
+Os usuários ficam em `data/usuarios.json`, no mesmo esquema, lidos e gravados
+pelo `usuarioRepository`.
+
 ## Endpoints de exemplo
 
 ### `GET /`
 
-Retorna a primeira tarefa do banco:
+Retorna a primeira tarefa salva:
 
 ```bash
 curl http://localhost:3000/
@@ -83,6 +94,150 @@ Lista as tarefas:
 ```bash
 curl http://localhost:3000/tarefas
 ```
+
+- `200`: array com todas as tarefas salvas em `data/tarefa.json`. Se não tiver
+  nenhuma tarefa (ou o arquivo não existir), volta `[]`.
+
+Dá para filtrar pela conclusão com `?concluida=true` (só as concluídas) ou
+`?concluida=false` (só as pendentes). O filtro só muda a resposta, o arquivo
+continua igual:
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+```
+
+Também dá para filtrar pela prioridade com `?prioridade=baixa`, `media` ou
+`alta`. Os dois filtros podem ser usados juntos:
+
+```bash
+curl "http://localhost:3000/tarefas?prioridade=alta"
+curl "http://localhost:3000/tarefas?prioridade=media&concluida=false"
+```
+
+Para pesquisar pelo título use `?busca=texto`. Acha o texto em qualquer parte
+do título e não diferencia maiúsculas de minúsculas. Se nada bater, volta `[]`:
+
+```bash
+curl "http://localhost:3000/tarefas?busca=sql"
+```
+
+- `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
+  `baixa`, `media` e `alta`.
+
+### `GET /tarefas/resumo`
+
+Mostra os números das tarefas salvas naquele momento:
+
+```bash
+curl http://localhost:3000/tarefas/resumo
+```
+
+```json
+{
+  "total": 3,
+  "concluidas": 1,
+  "pendentes": 2,
+  "porPrioridade": { "baixa": 1, "media": 1, "alta": 1 }
+}
+```
+
+### `GET /tarefas/:id`
+
+Busca uma tarefa pelo id:
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
+- `200`: retorna a tarefa.
+- `400`: o id não é um número inteiro positivo (ex.: `abc`, `0`, `1.5`).
+- `404`: não existe tarefa com esse id.
+
+### `POST /tarefas`
+
+Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
+`prioridade` (`baixa`, `media` ou `alta`) e `concluida` (`true` ou `false`)
+são opcionais. O `id` é gerado pela API (o maior id + 1).
+
+```bash
+curl -X POST http://localhost:3000/tarefas \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Estudar POO", "prioridade": "alta"}'
+```
+
+- `201`: tarefa criada, retorna a tarefa com o `id`.
+- `400`: título vazio ou só com espaços, prioridade inválida, `descricao` que
+  não é texto ou `concluida` que não é booleano.
+- `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
+
+### `PATCH /tarefas/:id`
+
+Atualiza só os campos enviados (`titulo`, `descricao`, `prioridade` e
+`concluida`). O que não for enviado continua igual.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1 \
+  -H "Content-Type: application/json" \
+  -d '{"prioridade": "alta"}'
+```
+
+- `200`: retorna a tarefa atualizada.
+- `400`: id inválido ou algum campo com tipo/valor errado.
+- `404`: não existe tarefa com esse id.
+
+### `DELETE /tarefas/:id`
+
+Remove uma tarefa e retorna os dados dela:
+
+```bash
+curl -X DELETE http://localhost:3000/tarefas/3
+```
+
+- `200`: tarefa removida, retorna a tarefa que foi apagada.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída (`concluida: true`). Pode chamar mais de uma
+vez: a tarefa continua concluída e nenhuma tarefa nova é criada.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1/concluir
+```
+
+- `200`: retorna a tarefa concluída.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
+### `POST /usuarios`
+
+Cadastra um usuário. `nome` e `email` são obrigatórios e o email precisa ter
+um formato válido (tipo `nome@dominio.com`). O `id` é gerado pela API.
+
+```bash
+curl -X POST http://localhost:3000/usuarios \
+  -H "Content-Type: application/json" \
+  -d '{"nome": "Carla", "email": "carla@email.com"}'
+```
+
+- `201`: usuário criado, retorna `id`, `nome` e `email`.
+- `400`: nome ou email faltando, ou email inválido.
+- `409`: já existe um usuário com esse email. A comparação ignora os espaços
+  do começo e do fim e não diferencia maiúsculas de minúsculas.
+
+### `GET /usuarios/:id`
+
+Busca um usuário pelo id:
+
+```bash
+curl http://localhost:3000/usuarios/1
+```
+
+- `200`: retorna o usuário (`id`, `nome` e `email`).
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
 
 ## Exemplo direto do repository
 
@@ -100,7 +255,12 @@ npm run exemplo
 - `src/logic/tarefaLogic.js`: coordena o caso de uso.
 - `src/models/tarefa.js`: modelo disponível para as próximas atividades.
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
-- `src/repositories/tarefaRepository.js`: executa o SQL do CRUD de tarefas.
+- `src/repositories/tarefaRepository.js`: lê e grava `data/tarefa.json`.
+- `data/tarefa.json`: tarefas salvas.
+- `src/controllers/usuarioController.js`, `src/logic/usuarioLogic.js` e
+  `src/repositories/usuarioRepository.js`: mesmas camadas, para usuários.
+- `src/models/usuario.js`: regras para cadastrar um usuário.
+- `data/usuarios.json`: usuários salvos.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
 - `data/banco.sql`: define tabelas e dados iniciais.
 
