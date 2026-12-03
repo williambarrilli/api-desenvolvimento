@@ -84,6 +84,16 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+Dá para filtrar pela conclusão com `?concluida=true` (só as concluídas) ou
+`?concluida=false` (só as pendentes):
+
+```bash
+curl "http://localhost:3000/tarefas?concluida=true"
+```
+
+- `200`: array com as tarefas (vazio se nenhuma bater com o filtro).
+- `400`: `concluida` com valor diferente de `true` ou `false`.
+
 ### `GET /tarefas/:id`
 
 Busca uma tarefa pelo id:

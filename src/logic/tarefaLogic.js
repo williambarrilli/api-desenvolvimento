@@ -7,8 +7,21 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+// Se vier ?concluida=true ou ?concluida=false, filtra pela conclusão.
+export function listarTarefas(filtros = {}) {
+  const { concluida } = filtros;
+
+  if (concluida === undefined) {
+    return tarefaRepository.listar();
+  }
+
+  if (concluida !== "true" && concluida !== "false") {
+    const erro = new Error("O filtro concluida deve ser true ou false");
+    erro.status = 400;
+    throw erro;
+  }
+
+  return tarefaRepository.listarPorConclusao(concluida === "true");
 }
 
 // O model valida os dados antes de salvar no banco.
