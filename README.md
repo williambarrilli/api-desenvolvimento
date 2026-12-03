@@ -78,7 +78,8 @@ curl http://localhost:3000/
 
 ### `GET /tarefas`
 
-Lista as tarefas:
+Retorna HTTP 200 com um array de tarefas do SQLite, ordenado pelo ID.
+O campo `concluida` é um booleano. Se não houver tarefas, retorna `[]`.
 
 ```bash
 curl http://localhost:3000/tarefas
