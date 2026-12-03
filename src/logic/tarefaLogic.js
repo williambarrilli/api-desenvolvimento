@@ -17,15 +17,23 @@ export function buscarTarefaPorId(id) {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas(concluida) {
+export function listarTarefas(concluida, prioridade) {
   if (concluida !== undefined && !["true", "false"].includes(concluida)) {
     throw new ErroValidacao("O parâmetro concluida deve ser true ou false");
   }
 
-  const filtro =
-    concluida === undefined ? undefined : concluida === "true";
+  const prioridades = ["baixa", "media", "alta"];
+  if (prioridade !== undefined && !prioridades.includes(prioridade)) {
+    throw new ErroValidacao(
+      `O parâmetro prioridade deve ser: ${prioridades.join(", ")}`,
+    );
+  }
 
-  return tarefaRepository.listar(filtro);
+  return tarefaRepository.listar({
+    concluida:
+      concluida === undefined ? undefined : concluida === "true",
+    prioridade,
+  });
 }
 
 export function atualizarTarefa(id, dados) {
