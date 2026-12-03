@@ -96,6 +96,12 @@ Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e
 `concluida`, preservando os demais. Retorna HTTP 200 com a tarefa atualizada,
 HTTP 400 para dados inválidos e HTTP 404 para tarefa inexistente.
 
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída no SQLite e retorna HTTP 200 com a tarefa.
+A rota dispensa corpo e preserva os demais campos. Um ID inválido retorna
+HTTP 400 e uma tarefa inexistente retorna HTTP 404.
+
 ### `DELETE /tarefas/:id`
 
 Retorna HTTP 200 com a tarefa removida. Um ID inválido retorna HTTP 400 e uma

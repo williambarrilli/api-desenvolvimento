@@ -14,6 +14,12 @@ export function atualizarTarefa(request, response) {
   );
 }
 
+export function concluirTarefa(request, response) {
+  return responderTarefa(response, () =>
+    tarefaLogic.atualizarTarefa(request.params.id, { concluida: true }),
+  );
+}
+
 function responderTarefa(response, executar) {
   try {
     const tarefa = executar();
