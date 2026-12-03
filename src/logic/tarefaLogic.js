@@ -1,20 +1,30 @@
-import * as tarefaRepository from "../repositories/tarefaRepository.js";
+const repository = require('../repository/tarefasRepository');
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
-export function obterTarefa() {
-  return tarefaRepository.buscarPorId(1);
+class ErroValidacao extends Error {}
+class ErroNaoEncontrado extends Error {}
+
+function listarTarefas() {
+  const tarefas = repository.listar();
+  return Array.isArray(tarefas) ? tarefas : []
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
-}
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+function buscarTarefaPorId(idRecebido) {
+  // aceita apenas inteiro positivo: rejeita "abc", "0", "-1", "1.5"
+  if (!/^[1-9]\d*$/.test(String(idRecebido))) {
+    throw new ErroValidacao('ID inválido: informe um número inteiro positivo.');
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  const tarefa = repository.buscarPorId(Number(idRecebido));
+
+  if (!tarefa) {
+    throw new ErroNaoEncontrado('Tarefa não encontrada.');
+  }
+
+  return tarefa;
 }
+
+function criarTarefa(dados) {
+  
+}
+
+module.exports = { listarTarefas, criarTarefa, buscarTarefaPorId, ErroValidacao, ErroNaoEncontrado };
