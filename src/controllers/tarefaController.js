@@ -1,5 +1,34 @@
 import * as tarefaLogic from "../logic/tarefaLogic.js";
 
+export function buscarTarefaPorId(request, response) {
+  return responderTarefa(response, () => tarefaLogic.buscarTarefaPorId(request.params.id));
+}
+
+export function removerTarefa(request, response) {
+  return responderTarefa(response, () => tarefaLogic.removerTarefa(request.params.id));
+}
+
+export function atualizarTarefa(request, response) {
+  return responderTarefa(response, () =>
+    tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {}),
+  );
+}
+
+function responderTarefa(response, executar) {
+  try {
+    const tarefa = executar();
+    if (tarefa === null) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
+      return response.status(400).json({ mensagem: error.message });
+    }
+    console.error(`Erro na operação de tarefa: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
 
 export async function obterTarefa(request, response) {
   try {
