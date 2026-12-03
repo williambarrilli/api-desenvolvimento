@@ -9,6 +9,7 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
@@ -16,5 +17,50 @@ export function cadastrarTarefa(body) {
     prioridade:body.prioridade,
     concluida:body.concluida,
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  class NaoEncontradoError extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.status = 404;
+  }
+}
+
+class ValorInvalidoError extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.status = 400;
+  }
+  listar(concluida) {
+  if (concluida === undefined) {
+    return this.repository.listar();
+  }
+  if (concluida !== 'true' && concluida !== 'false') {
+    throw new ValorInvalidoError('O parâmetro concluida deve ser true ou false');
+  }
+  return this.repository.listar().filter(
+    (t) => t.concluida === (concluida === 'true')
+  );
+}
+
+// US-2731
+remover(id) {
+  const removida = this.repository.remover(id);
+  if (!removida) throw new NaoEncontradoError(`Tarefa ${id} não encontrada`);
+  return removida;
+}
+
+// US-2732
+concluir(id) {
+  const tarefa = this.repository.concluir(id);
+  if (!tarefa) throw new NaoEncontradoError(`Tarefa ${id} não encontrada`);
+  return tarefa;
+}
+listar(req, res) {
+  try {
+    return res.status(200).json(this.logic.listar(req.query));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+}
 }
