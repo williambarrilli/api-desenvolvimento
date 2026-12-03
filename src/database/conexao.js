@@ -13,4 +13,5 @@ fs.mkdirSync(pastaDados, { recursive: true });
 const db = new DatabaseSync(caminhoBanco);
 db.exec(fs.readFileSync(caminhoScript, "utf-8"));
 
+if (!db.prepare('PRAGMA table_info(tarefas)').all().some(c=>c.name==='usuarioId')) db.exec('ALTER TABLE tarefas ADD COLUMN usuarioId INTEGER REFERENCES usuarios(id)');
 export default db;
