@@ -196,6 +196,16 @@ curl -X PATCH http://localhost:3000/tarefas/1/concluir
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `GET /usuarios`
+
+Lista os usuários cadastrados, com `id`, `nome` e `email`:
+
+```bash
+curl http://localhost:3000/usuarios
+```
+
+- `200`: array com os usuários.
+
 ### `POST /usuarios`
 
 Cadastra um usuário. `nome` e `email` são obrigatórios e o email precisa ter

@@ -37,6 +37,7 @@ app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 app.delete("/tarefas/:id", tarefaController.removerTarefa);
 app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
 
+app.get("/usuarios", usuarioController.listarUsuarios);
 app.post("/usuarios", usuarioController.cadastrarUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

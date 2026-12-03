@@ -1,6 +1,11 @@
 // Só o repository conhece o banco e os comandos SQL da tabela usuarios.
 import db from "../database/conexao.js";
 
+// Retorna todos os usuários, só com os campos do cadastro.
+export function listar() {
+  return db.prepare("SELECT id, nome, email FROM usuarios ORDER BY id").all();
+}
+
 // Retorna um usuário pelo id ou null quando ele não existe.
 export function buscarPorId(id) {
   return db.prepare("SELECT * FROM usuarios WHERE id = ?").get(id) ?? null;
