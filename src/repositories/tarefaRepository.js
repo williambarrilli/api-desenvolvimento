@@ -14,6 +14,7 @@ function salvarTarefas(tarefas) {
   fs.writeFileSync(caminhoArquivo, `${JSON.stringify(tarefas, null, 2)}\n`);
 }
 
+// Retorna todas as tarefas, possivelmente filtradas por concluida, prioridade e busca.
 export function listar({ concluida, prioridade, busca } = {}) {
   const tarefas = lerTarefas();
   const termo = busca?.toLowerCase();
