@@ -8,6 +8,7 @@ export class Tarefa {
     descricao = "",
     prioridade = "media",
     concluida = false,
+    usuarioId = null,
   }) {
     if (typeof titulo !== "string" || titulo.trim() === "") {
       throw new Error("O campo titulo é obrigatório");
@@ -20,10 +21,15 @@ export class Tarefa {
       );
     }
 
+    if (typeof concluida !== "boolean") {
+      throw new Error("O campo concluida deve ser true ou false");
+    }
+
     this.id = id;
     this.titulo = titulo.trim();
     this.descricao = descricao;
     this.prioridade = prioridade;
     this.concluida = concluida;
+    this.usuarioId = usuarioId;
   }
 }

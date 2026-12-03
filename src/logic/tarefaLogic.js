@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/tarefa.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -9,12 +10,31 @@ export function obterTarefa() {
 export function listarTarefas() {
   return tarefaRepository.listar();
 }
+
+// O model valida os dados antes de salvar no banco.
 export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+  const tarefa = new Tarefa(body);
+
+  return tarefaRepository.criar(tarefa);
+}
+
+// Busca uma tarefa pelo id. Id inválido é 400, tarefa que não existe é 404.
+export function buscarTarefaPorId(id) {
+  const numero = Number(id);
+
+  if (!Number.isInteger(numero) || numero <= 0) {
+    const erro = new Error("O id deve ser um número inteiro positivo");
+    erro.status = 400;
+    throw erro;
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  const tarefa = tarefaRepository.buscarPorId(numero);
+
+  if (!tarefa) {
+    const erro = new Error("Tarefa não encontrada");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefa;
 }

@@ -84,6 +84,33 @@ Lista as tarefas:
 curl http://localhost:3000/tarefas
 ```
 
+### `GET /tarefas/:id`
+
+Busca uma tarefa pelo id:
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
+- `200`: retorna a tarefa.
+- `400`: o id não é um número inteiro positivo (ex.: `abc`, `0`, `1.5`).
+- `404`: não existe tarefa com esse id.
+
+### `POST /tarefas`
+
+Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
+`prioridade` (`baixa`, `media` ou `alta`) e `concluida` (`true` ou `false`)
+são opcionais. O `id` é gerado pelo banco.
+
+```bash
+curl -X POST http://localhost:3000/tarefas \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Estudar POO", "prioridade": "alta"}'
+```
+
+- `201`: tarefa criada, retorna a tarefa com o `id`.
+- `400`: título vazio, prioridade inválida ou `concluida` que não é booleano.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
