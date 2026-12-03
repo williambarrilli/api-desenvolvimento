@@ -113,6 +113,12 @@ retorna HTTP 404.
 Remove uma tarefa e retorna HTTP 200 com o registro removido. Um ID inválido
 retorna HTTP 400 e uma tarefa inexistente retorna HTTP 404.
 
+### `POST /usuarios`
+
+Cria um usuário com `nome` e `email` válidos. Retorna HTTP 201 com o
+registro criado, HTTP 400 para dados inválidos e HTTP 409 se o e-mail já
+estiver cadastrado. A comparação ignora espaços nas pontas e diferenças de caixa.
+
 ### `GET /usuarios/:id`
 
 Busca um usuário em `data/usuarios.json`. Retorna HTTP 200 com o registro,

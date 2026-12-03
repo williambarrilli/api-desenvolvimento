@@ -1,16 +1,7 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { enfileirarGravacao, lerArquivo, salvarArquivo } from "./arquivoJson.js";
 
 const caminhoArquivo = path.join(process.cwd(), "data", "tarefa.json");
-let ultimaGravacao = Promise.resolve();
-
-function enfileirarGravacao(operacao) {
-  const gravacao = ultimaGravacao.then(operacao);
-  // Uma falha de gravação não impede as próximas operações.
-  ultimaGravacao = gravacao.catch(() => {});
-  return gravacao;
-}
 
 export function criar(tarefa) {
   return enfileirarGravacao(async () => {
@@ -57,31 +48,10 @@ export async function buscarPorId(id) {
   return tarefas.find((tarefa) => tarefa.id === id) ?? null;
 }
 
-export async function ler() {
-  try {
-    const conteudo = await fs.readFile(caminhoArquivo, "utf-8");
-    const dados = JSON.parse(conteudo);
-
-    return dados;
-  } catch (error) {
-    if (error.code !== "ENOENT") {
-      throw error;
-    }
-
-    return [];
-  }
+export function ler() {
+  return lerArquivo(caminhoArquivo);
 }
 
-export async function salvar(tarefas) {
-  const conteudo = `${JSON.stringify(tarefas, null, 2)}\n`;
-
-  await fs.mkdir(path.dirname(caminhoArquivo), { recursive: true });
-  const temporario = `${caminhoArquivo}.${randomUUID()}.tmp`;
-  try {
-    await fs.writeFile(temporario, conteudo, "utf-8");
-    await fs.rename(temporario, caminhoArquivo);
-  } finally {
-    await fs.rm(temporario, { force: true });
-  }
-  return tarefas;
+export function salvar(tarefas) {
+  return salvarArquivo(caminhoArquivo, tarefas);
 }
