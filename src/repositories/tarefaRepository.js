@@ -15,6 +15,11 @@ function enfileirarGravacao(operacao) {
 export function criar(tarefa) {
   return enfileirarGravacao(async () => {
     const tarefas = await ler();
+    const tituloNormalizado = tarefa.titulo.trim().toLowerCase();
+    if (tarefas.some((item) => item.titulo.trim().toLowerCase() === tituloNormalizado)) {
+      return null;
+    }
+
     const maiorId = tarefas.reduce((maior, item) => Math.max(maior, item.id), 0);
     const novaTarefa = { id: maiorId + 1, ...tarefa };
     await salvar([...tarefas, novaTarefa]);

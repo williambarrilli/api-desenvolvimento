@@ -86,6 +86,9 @@ prioridade padrão é `media` e a tarefa começa com `concluida: false`.
 As prioridades disponíveis são `baixa`, `media` e `alta`. Dados inválidos
 retornam HTTP 400.
 
+Se já houver uma tarefa com o mesmo título, ignorando espaços nas extremidades
+e diferenças entre maiúsculas e minúsculas, o cadastro retorna HTTP 409.
+
 ### `PATCH /tarefas/:id`
 
 Atualiza os campos enviados entre `titulo`, `descricao`, `prioridade` e

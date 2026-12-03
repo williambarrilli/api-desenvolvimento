@@ -41,13 +41,20 @@ function validarCampos({ descricao, prioridade, concluida }) {
   }
 }
 
-export function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
+export async function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
   const tituloValidado = validarTitulo(titulo);
   validarCampos({ descricao, prioridade });
 
-  return tarefaRepository.criar({
+  const tarefa = await tarefaRepository.criar({
     titulo: tituloValidado, descricao, prioridade, concluida: false,
   });
+  if (tarefa === null) {
+    const erro = new DadosTarefaInvalidos("Já existe uma tarefa com esse título");
+    erro.status = 409;
+    throw erro;
+  }
+
+  return tarefa;
 }
 
 export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }) {

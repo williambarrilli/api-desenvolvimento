@@ -6,7 +6,7 @@ export async function cadastrarTarefa(request, response) {
     return response.status(201).json(tarefa);
   } catch (error) {
     if (error instanceof tarefaLogic.DadosTarefaInvalidos) {
-      return response.status(400).json({ mensagem: error.message });
+      return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
     console.error(`Erro ao cadastrar tarefa: ${error.message}`);
