@@ -54,3 +54,12 @@ export function atualizarTarefa(id, body) {
 
   return tarefaRepository.atualizar(tarefaAtual.id, tarefa);
 }
+
+// Remove a tarefa e devolve os dados que foram removidos.
+export function removerTarefa(id) {
+  const tarefa = buscarTarefaPorId(id);
+
+  tarefaRepository.remover(tarefa.id);
+
+  return tarefa;
+}
