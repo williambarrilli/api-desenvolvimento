@@ -80,6 +80,7 @@ curl http://localhost:3000/
 
 Retorna HTTP 200 com um array de tarefas do SQLite, ordenado pelo ID.
 O campo `concluida` é um booleano. Se não houver tarefas, retorna `[]`.
+Quando o banco tem a coluna `usuarioId`, a resposta inclui o vínculo salvo.
 
 ```bash
 curl http://localhost:3000/tarefas
