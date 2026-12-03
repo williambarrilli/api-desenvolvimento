@@ -7,12 +7,19 @@ export async function obterTarefa() {
 }
 
 // A logic coordena a consulta; só o repository mexe no arquivo.
-// Se vier ?concluida=true ou ?concluida=false, filtra pela conclusão.
+// Filtros aceitos: ?concluida=true|false e ?prioridade=baixa|media|alta.
 export async function listarTarefas(filtros = {}) {
-  const { concluida } = filtros;
+  const { concluida, prioridade } = filtros;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     const erro = new Error("O filtro concluida deve ser true ou false");
+    erro.status = 400;
+    throw erro;
+  }
+
+  const prioridades = ["baixa", "media", "alta"];
+  if (prioridade !== undefined && !prioridades.includes(prioridade)) {
+    const erro = new Error("O filtro prioridade deve ser baixa, media ou alta");
     erro.status = 400;
     throw erro;
   }
@@ -21,6 +28,10 @@ export async function listarTarefas(filtros = {}) {
 
   if (concluida !== undefined) {
     tarefas = tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+  }
+
+  if (prioridade !== undefined) {
+    tarefas = tarefas.filter((tarefa) => tarefa.prioridade === prioridade);
   }
 
   return tarefas;

@@ -103,7 +103,16 @@ continua igual:
 curl "http://localhost:3000/tarefas?concluida=true"
 ```
 
-- `400`: `concluida` com valor diferente de `true` ou `false`.
+Também dá para filtrar pela prioridade com `?prioridade=baixa`, `media` ou
+`alta`. Os dois filtros podem ser usados juntos:
+
+```bash
+curl "http://localhost:3000/tarefas?prioridade=alta"
+curl "http://localhost:3000/tarefas?prioridade=media&concluida=false"
+```
+
+- `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
+  `baixa`, `media` e `alta`.
 
 ### `GET /tarefas/:id`
 
