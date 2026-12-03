@@ -157,6 +157,9 @@ Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
 `usuarioId` são opcionais. Se vier `usuarioId`, o usuário precisa existir. O
 `id` é gerado pelo banco.
 
+O `titulo` não pode ser formado só por números (ex.: `"123"`); misturando
+números e letras pode (ex.: `"Revisar 3 capítulos"`).
+
 A `descricao` tem os espaços das pontas removidos e pode ter no máximo 200
 caracteres. Se não for enviada, ou vier vazia/só com espaços, fica `null`.
 
@@ -167,7 +170,7 @@ curl -X POST http://localhost:3000/tarefas \
 ```
 
 - `201`: tarefa criada, retorna a tarefa com o `id` e o `usuarioId`.
-- `400`: título vazio, prioridade inválida, `concluida` que não é booleano,
+- `400`: título vazio ou só com números, prioridade inválida, `concluida` que não é booleano,
   `descricao` que não é texto ou com mais de 200 caracteres, ou `usuarioId`
   que não é um número inteiro positivo.
 - `404`: não existe usuário com esse `usuarioId`.

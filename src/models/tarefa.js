@@ -14,6 +14,15 @@ export class Tarefa {
       throw new Error("O campo titulo é obrigatório");
     }
 
+    // Título só com números (ex.: "123") não diz o que é a tarefa.
+    const soNumeros = titulo
+      .trim()
+      .split("")
+      .every((caractere) => caractere >= "0" && caractere <= "9");
+    if (soNumeros) {
+      throw new Error("O titulo não pode ter só números");
+    }
+
     const prioridades = ["baixa", "media", "alta"];
     if (!prioridades.includes(prioridade)) {
       throw new Error(
