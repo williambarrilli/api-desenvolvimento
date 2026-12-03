@@ -10,8 +10,8 @@ export function listarTarefas(q={}){let lista=r.listar();if(q.concluida!==undefi
 const normalizar=s=>s.trim().toLowerCase();
 function model(dados){try{return new Tarefa(dados);}catch(e){falha(400,e.message);}}
 function duplicada(t,id){return r.listar().some(x=>x.id!==id&&normalizar(x.titulo)===normalizar(t.titulo));}
-export function cadastrarTarefa(body){const t=model(body);if(true && duplicada(t))falha(409,'Título duplicado');if(true){t.usuarioId=buscarUsuario(body.usuarioId).id;}else if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}return r.criar(t);}
-export function atualizarTarefa(id,body){const atual=buscarTarefa(id);const campos={};for(const k of ['titulo','descricao','prioridade','concluida'])if(Object.hasOwn(body,k))campos[k]=body[k];const t=model({...atual,...campos});if(atual.concluida&&t.prioridade!==atual.prioridade)falha(409,'Tarefa concluída'); return r.atualizar(atual.id,t);}
+export function cadastrarTarefa(body){const t=model(body);if(true && duplicada(t))falha(409,'Título duplicado');if(true){t.usuarioId=buscarUsuario(body.usuarioId).id;}else if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}if(!t.concluida && r.listar().filter(x=>x.usuarioId===t.usuarioId&&!x.concluida).length>=3) falha(409,"Limite de tarefas abertas");return r.criar(t);}
+export function atualizarTarefa(id,body){const atual=buscarTarefa(id);const campos={};for(const k of ['titulo','descricao','prioridade','concluida'])if(Object.hasOwn(body,k))campos[k]=body[k];const t=model({...atual,...campos}); return r.atualizar(atual.id,t);}
 export function removerTarefa(id){const t=buscarTarefa(id);r.remover(t.id);return t;}
 export const concluirTarefa=id=>atualizarTarefa(id,{concluida:true});
 export function transferirTarefa(id,body){const t=buscarTarefa(id);const usuario=buscarUsuario(body.usuarioId);return r.atualizar(t.id,{usuarioId:usuario.id});}
