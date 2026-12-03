@@ -193,6 +193,8 @@ curl -X PATCH http://localhost:3000/tarefas/1 \
 - `404`: não existe tarefa com esse id.
 - `409`: o título novo já é de outra tarefa (ignora espaços das pontas e
   maiúsculas). Manter o próprio título não conta como repetição.
+- `409`: a tarefa já está concluída e o PATCH tenta mudar a prioridade. Mandar
+  a mesma prioridade, ou mudar outros campos como o título, continua valendo.
 
 ### `DELETE /tarefas/:id`
 

@@ -133,6 +133,14 @@ export function atualizarTarefa(id, body) {
   // Passa pelo model de novo para validar a tarefa com os dados novos.
   const tarefa = new Tarefa(dados);
 
+  // Tarefa que já está concluída no banco não pode mudar de prioridade.
+  // Mandar a mesma prioridade que ela já tem não conta como mudança.
+  if (tarefaAtual.concluida && tarefa.prioridade !== tarefaAtual.prioridade) {
+    const erro = new Error("Não é possível mudar a prioridade de uma tarefa concluída");
+    erro.status = 409;
+    throw erro;
+  }
+
   // O título novo não pode ser igual ao de outra tarefa.
   // Se a tarefa encontrada for ela mesma, não é repetição.
   const tarefaComMesmoTitulo = tarefaRepository.buscarPorTituloIgual(tarefa.titulo);
