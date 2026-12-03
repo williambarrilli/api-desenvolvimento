@@ -8,9 +8,10 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-// Filtros aceitos: ?concluida=true|false, ?prioridade=baixa|media|alta e ?busca=texto.
+// Filtros aceitos: ?concluida=true|false, ?prioridade=baixa|media|alta,
+// ?busca=texto e ?usuarioId=numero.
 export function listarTarefas(filtros = {}) {
-  const { concluida, prioridade, busca } = filtros;
+  const { concluida, prioridade, busca, usuarioId } = filtros;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     const erro = new Error("O filtro concluida deve ser true ou false");
@@ -31,9 +32,28 @@ export function listarTarefas(filtros = {}) {
     throw erro;
   }
 
+  let idDoUsuario;
+  if (usuarioId !== undefined) {
+    idDoUsuario = Number(usuarioId);
+
+    if (!Number.isInteger(idDoUsuario) || idDoUsuario <= 0) {
+      const erro = new Error("O filtro usuarioId deve ser um número inteiro positivo");
+      erro.status = 400;
+      throw erro;
+    }
+
+    if (!usuarioRepository.buscarPorId(idDoUsuario)) {
+      const erro = new Error("Usuário não encontrado");
+      erro.status = 404;
+      throw erro;
+    }
+  }
+
   // Busca no banco pelo primeiro filtro que veio...
   let tarefas;
-  if (busca !== undefined) {
+  if (usuarioId !== undefined) {
+    tarefas = tarefaRepository.listarPorUsuario(idDoUsuario);
+  } else if (busca !== undefined) {
     tarefas = tarefaRepository.buscarPorTitulo(busca);
   } else if (prioridade !== undefined) {
     tarefas = tarefaRepository.listarPorPrioridade(prioridade);
@@ -49,6 +69,10 @@ export function listarTarefas(filtros = {}) {
   }
   if (concluida !== undefined) {
     tarefas = tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+  }
+  if (busca !== undefined) {
+    const texto = busca.toLowerCase();
+    tarefas = tarefas.filter((tarefa) => tarefa.titulo.toLowerCase().includes(texto));
   }
 
   return tarefas;

@@ -106,9 +106,18 @@ do título e não diferencia maiúsculas de minúsculas:
 curl "http://localhost:3000/tarefas?busca=sql"
 ```
 
+Para ver só as tarefas de um usuário use `?usuarioId=1`. Também dá para
+juntar com os outros filtros:
+
+```bash
+curl "http://localhost:3000/tarefas?usuarioId=1&concluida=false"
+```
+
 - `200`: array com as tarefas (vazio se nenhuma bater com o filtro).
-- `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
-  `baixa`, `media` e `alta`.
+- `400`: `concluida` diferente de `true`/`false`, `prioridade` diferente de
+  `baixa`, `media` e `alta`, ou `usuarioId` que não é um número inteiro
+  positivo.
+- `404`: o `usuarioId` informado não existe.
 
 ### `GET /tarefas/resumo`
 
