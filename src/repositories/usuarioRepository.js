@@ -25,3 +25,16 @@ export async function buscarPorId(id) {
   const usuarios = await listar();
   return usuarios.find((usuario) => usuario.id === id) ?? null;
 }
+
+export function remover(id, verificarVinculos) {
+  return enfileirarGravacao(async () => {
+    const usuarios = await listar();
+    const indice = usuarios.findIndex((usuario) => usuario.id === id);
+    if (indice === -1) return null;
+
+    await verificarVinculos(id);
+    const [usuario] = usuarios.splice(indice, 1);
+    await salvarArquivo(caminhoArquivo, usuarios);
+    return usuario;
+  });
+}

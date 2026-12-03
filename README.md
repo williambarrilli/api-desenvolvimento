@@ -139,6 +139,12 @@ HTTP 400 para ID inválido e HTTP 404 para usuário inexistente.
 Retorna HTTP 200 com as tarefas do usuário, ou `[]` se não houver nenhuma.
 Um ID inválido retorna HTTP 400 e um usuário inexistente retorna HTTP 404.
 
+### `DELETE /usuarios/:id`
+
+Exclui um usuário sem tarefas vinculadas e retorna HTTP 200 com o registro
+removido. Um ID inválido retorna HTTP 400. Um usuário inexistente retorna
+HTTP 404 e a presença de tarefas vinculadas retorna HTTP 409.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:

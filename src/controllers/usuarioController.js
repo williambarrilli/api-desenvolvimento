@@ -22,6 +22,10 @@ export function listarTarefasDoUsuario(request, response) {
   return responderConsulta(request.params.id, response, usuarioLogic.listarTarefasDoUsuario);
 }
 
+export function excluirUsuario(request, response) {
+  return responderConsulta(request.params.id, response, usuarioLogic.excluirUsuario);
+}
+
 async function responderConsulta(id, response, consultar) {
   try {
     const resultado = await consultar(id);
@@ -32,10 +36,10 @@ async function responderConsulta(id, response, consultar) {
     return response.status(200).json(resultado);
   } catch (error) {
     if (error instanceof usuarioLogic.DadosUsuarioInvalidos) {
-      return response.status(400).json({ mensagem: error.message });
+      return response.status(error.status ?? 400).json({ mensagem: error.message });
     }
 
-    console.error(`Erro ao consultar usuário: ${error.message}`);
+    console.error(`Erro na operação de usuário: ${error.message}`);
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }

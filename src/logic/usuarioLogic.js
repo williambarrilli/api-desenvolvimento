@@ -41,3 +41,16 @@ export async function listarTarefasDoUsuario(id) {
   const tarefas = await tarefaRepository.ler();
   return tarefas.filter((tarefa) => tarefa.usuarioId === usuario.id);
 }
+
+export function excluirUsuario(id) {
+  return usuarioRepository.remover(validarId(id), verificarVinculos);
+}
+
+async function verificarVinculos(id) {
+  const tarefas = await tarefaRepository.ler();
+  if (tarefas.some((tarefa) => tarefa.usuarioId === id)) {
+    const erro = new DadosUsuarioInvalidos("O usuário possui tarefas vinculadas");
+    erro.status = 409;
+    throw erro;
+  }
+}
