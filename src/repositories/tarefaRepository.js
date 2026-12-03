@@ -14,13 +14,15 @@ function salvarTarefas(tarefas) {
   fs.writeFileSync(caminhoArquivo, `${JSON.stringify(tarefas, null, 2)}\n`);
 }
 
-export function listar({ concluida, prioridade } = {}) {
+export function listar({ concluida, prioridade, busca } = {}) {
   const tarefas = lerTarefas();
+  const termo = busca?.toLowerCase();
 
   return tarefas.filter(
     (tarefa) =>
       (concluida === undefined || tarefa.concluida === concluida) &&
-      (prioridade === undefined || tarefa.prioridade === prioridade),
+      (prioridade === undefined || tarefa.prioridade === prioridade) &&
+      (termo === undefined || tarefa.titulo.toLowerCase().includes(termo)),
   );
 }
 
