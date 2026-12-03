@@ -95,6 +95,18 @@ curl http://localhost:3000/tarefas
 - `200`: array com todas as tarefas salvas em `data/tarefa.json`. Se não tiver
   nenhuma tarefa (ou o arquivo não existir), volta `[]`.
 
+### `GET /tarefas/:id`
+
+Busca uma tarefa pelo id:
+
+```bash
+curl http://localhost:3000/tarefas/1
+```
+
+- `200`: retorna a tarefa.
+- `400`: o id não é um número inteiro positivo (ex.: `abc`, `0`, `1.5`).
+- `404`: não existe tarefa com esse id.
+
 ### `POST /tarefas`
 
 Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,

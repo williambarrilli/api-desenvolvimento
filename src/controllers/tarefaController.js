@@ -37,3 +37,13 @@ export async function cadastrarTarefa(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function buscarTarefaPorId(request, response) {
+  try {
+    const tarefa = await tarefaLogic.buscarTarefaPorId(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
