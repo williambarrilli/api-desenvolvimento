@@ -77,6 +77,13 @@ concluir(req, res) {
     return res.status(erro.status || 500).json({ erro: erro.message });
   }
 }
+criar(req, res) {
+  try {
+    return res.status(201).json(this.logic.criar(req.body));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
 }
 
 module.exports = TarefaController;
