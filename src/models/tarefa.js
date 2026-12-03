@@ -21,6 +21,10 @@ export class Tarefa {
       );
     }
 
+    if (descricao !== null && typeof descricao !== "string") {
+      throw new Error("O campo descricao deve ser um texto");
+    }
+
     if (typeof concluida !== "boolean") {
       throw new Error("O campo concluida deve ser true ou false");
     }
