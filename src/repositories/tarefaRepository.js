@@ -14,8 +14,12 @@ function salvarTarefas(tarefas) {
   fs.writeFileSync(caminhoArquivo, `${JSON.stringify(tarefas, null, 2)}\n`);
 }
 
-export function listar() {
-  return lerTarefas();
+export function listar(concluida) {
+  const tarefas = lerTarefas();
+
+  if (concluida === undefined) return tarefas;
+
+  return tarefas.filter((tarefa) => tarefa.concluida === concluida);
 }
 
 // Retorna uma tarefa pelo id ou null quando ela não existe.

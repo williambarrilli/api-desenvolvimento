@@ -17,8 +17,15 @@ export function buscarTarefaPorId(id) {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
+export function listarTarefas(concluida) {
+  if (concluida !== undefined && !["true", "false"].includes(concluida)) {
+    throw new ErroValidacao("O parâmetro concluida deve ser true ou false");
+  }
+
+  const filtro =
+    concluida === undefined ? undefined : concluida === "true";
+
+  return tarefaRepository.listar(filtro);
 }
 
 export function atualizarTarefa(id, dados) {
