@@ -1,20 +1,19 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/tarefa.js";
 
-// Mantém a rota inicial GET / retornando a primeira tarefa do banco.
-export function obterTarefa() {
+// Mantém a rota inicial GET / retornando a primeira tarefa salva.
+export async function obterTarefa() {
   return tarefaRepository.buscarPorId(1);
 }
 
-// A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
+// A logic coordena a consulta; só o repository mexe no arquivo.
+export async function listarTarefas() {
   return tarefaRepository.listar();
 }
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
-  }
-  return tarefaRepository.criar(novaTarefa);
+
+// O model valida os dados antes de salvar no arquivo.
+export async function cadastrarTarefa(body) {
+  const tarefa = new Tarefa(body);
+
+  return tarefaRepository.criar(tarefa);
 }
