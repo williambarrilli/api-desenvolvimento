@@ -13,7 +13,7 @@ function mapearTarefa(linha) {
   };
 }
 
-// Retorna todas as tarefas ordenadas pelo id.
+
 export function listar() {
   const tarefas = db.prepare("SELECT * FROM tarefas ORDER BY id").all();
 
