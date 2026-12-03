@@ -1,29 +1,9 @@
-// Representa a entidade do domínio: o que é uma tarefa e quais regras
-// ela precisa cumprir para existir. A validação fica no construtor, então
-// um objeto Tarefa inválido nunca chega a ser criado.
 export class Tarefa {
-  constructor({
-    id,
-    titulo,
-    descricao = "",
-    prioridade = "media",
-    concluida = false,
-  }) {
-    if (typeof titulo !== "string" || titulo.trim() === "") {
-      throw new Error("O campo titulo é obrigatório");
-    }
-
-    const prioridades = ["baixa", "media", "alta"];
-    if (!prioridades.includes(prioridade)) {
-      throw new Error(
-        `O campo prioridade deve ser: ${prioridades.join(", ")}`,
-      );
-    }
-
-    this.id = id;
-    this.titulo = titulo.trim();
-    this.descricao = descricao;
-    this.prioridade = prioridade;
-    this.concluida = concluida;
-  }
+ constructor({id,titulo,descricao='',prioridade='media',concluida=false,usuarioId=null}) {
+ if(typeof titulo!=='string'||!titulo.trim()) throw new Error('Título obrigatório');
+ if(typeof descricao!=='string'||!['baixa','media','alta'].includes(prioridade)||typeof concluida!=='boolean') throw new Error('Dados inválidos');
+ 
+ if(/^\d+$/.test(titulo.trim())) throw new Error("Título não pode conter somente números");
+ Object.assign(this,{id,titulo:titulo.trim(),descricao,prioridade,concluida,usuarioId});
+ }
 }
