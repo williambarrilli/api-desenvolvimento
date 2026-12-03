@@ -25,6 +25,23 @@ class TarefaRepository {
     const [removida] = this.tarefas.splice(indice, 1);
     return removida;
   }
+
+  criar(dados) {
+  const tarefa = { id: this.proximoId++, concluida: false, ...dados };
+  this.tarefas.push(tarefa);
+  return tarefa;
 }
+
+concluir(id) {
+  const tarefa = this.buscarPorId(id);
+  if (!tarefa) return null;
+  tarefa.concluida = true;
+  return tarefa;
+}
+
+
+
+}
+
 
 module.exports = TarefaRepository;
