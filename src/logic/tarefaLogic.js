@@ -7,9 +7,9 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-// Filtros aceitos: ?concluida=true|false e ?prioridade=baixa|media|alta.
+// Filtros aceitos: ?concluida=true|false, ?prioridade=baixa|media|alta e ?busca=texto.
 export function listarTarefas(filtros = {}) {
-  const { concluida, prioridade } = filtros;
+  const { concluida, prioridade, busca } = filtros;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     const erro = new Error("O filtro concluida deve ser true ou false");
@@ -24,19 +24,33 @@ export function listarTarefas(filtros = {}) {
     throw erro;
   }
 
+  if (busca !== undefined && typeof busca !== "string") {
+    const erro = new Error("O filtro busca deve ser um texto");
+    erro.status = 400;
+    throw erro;
+  }
+
+  // Busca no banco pelo primeiro filtro que veio...
+  let tarefas;
+  if (busca !== undefined) {
+    tarefas = tarefaRepository.buscarPorTitulo(busca);
+  } else if (prioridade !== undefined) {
+    tarefas = tarefaRepository.listarPorPrioridade(prioridade);
+  } else if (concluida !== undefined) {
+    tarefas = tarefaRepository.listarPorConclusao(concluida === "true");
+  } else {
+    tarefas = tarefaRepository.listar();
+  }
+
+  // ...e aplica os outros filtros, se vieram juntos.
   if (prioridade !== undefined) {
-    const tarefas = tarefaRepository.listarPorPrioridade(prioridade);
-
-    // Se também veio o filtro de conclusão, aplica nas tarefas que já vieram.
-    if (concluida === undefined) return tarefas;
-    return tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+    tarefas = tarefas.filter((tarefa) => tarefa.prioridade === prioridade);
   }
-
   if (concluida !== undefined) {
-    return tarefaRepository.listarPorConclusao(concluida === "true");
+    tarefas = tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
   }
 
-  return tarefaRepository.listar();
+  return tarefas;
 }
 
 // O model valida os dados antes de salvar no banco.

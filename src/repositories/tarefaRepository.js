@@ -38,6 +38,16 @@ export function listarPorPrioridade(prioridade) {
   return tarefas.map(mapearTarefa);
 }
 
+// Busca tarefas com o texto em qualquer parte do título, sem diferenciar
+// maiúsculas de minúsculas. Os % ficam no valor, o SQL continua fixo.
+export function buscarPorTitulo(texto) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE LOWER(titulo) LIKE ? ORDER BY id")
+    .all(`%${texto.toLowerCase()}%`);
+
+  return tarefas.map(mapearTarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.

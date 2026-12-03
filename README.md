@@ -99,6 +99,13 @@ curl "http://localhost:3000/tarefas?prioridade=alta"
 curl "http://localhost:3000/tarefas?prioridade=media&concluida=false"
 ```
 
+Para pesquisar pelo título use `?busca=texto`. Acha o texto em qualquer parte
+do título e não diferencia maiúsculas de minúsculas:
+
+```bash
+curl "http://localhost:3000/tarefas?busca=sql"
+```
+
 - `200`: array com as tarefas (vazio se nenhuma bater com o filtro).
 - `400`: `concluida` diferente de `true`/`false` ou `prioridade` diferente de
   `baixa`, `media` e `alta`.
