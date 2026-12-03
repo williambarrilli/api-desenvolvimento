@@ -43,6 +43,7 @@ app.post("/usuarios", usuarioController.cadastrarUsuario);
 app.get("/usuarios/:id", usuarioController.buscarUsuarioPorId);
 app.delete("/usuarios/:id", usuarioController.removerUsuario);
 app.get("/usuarios/:id/tarefas", usuarioController.listarTarefasDoUsuario);
+app.get("/usuarios/:id/resumo", usuarioController.obterResumoDoUsuario);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

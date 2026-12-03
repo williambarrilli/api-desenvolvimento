@@ -287,6 +287,23 @@ curl http://localhost:3000/usuarios/1/tarefas
 - `400`: o id não é um número inteiro positivo.
 - `404`: não existe usuário com esse id.
 
+### `GET /usuarios/:id/resumo`
+
+Mostra quantas tarefas o usuário tem, quantas estão concluídas e quantas
+estão pendentes:
+
+```bash
+curl http://localhost:3000/usuarios/1/resumo
+```
+
+```json
+{ "total": 2, "concluidas": 1, "pendentes": 1 }
+```
+
+- `200`: retorna o resumo (tudo `0` se o usuário não tiver tarefas).
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

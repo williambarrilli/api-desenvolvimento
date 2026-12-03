@@ -53,3 +53,13 @@ export async function removerUsuario(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function obterResumoDoUsuario(request, response) {
+  try {
+    const resumo = await usuarioLogic.obterResumoDoUsuario(request.params.id);
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}
