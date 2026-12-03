@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import { Tarefa } from "../models/tarefa.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -6,15 +7,108 @@ export function obterTarefa() {
 }
 
 // A logic coordena a consulta; somente o repository conhece o SQL.
-export function listarTarefas() {
-  return tarefaRepository.listar();
-}
-export function cadastrarTarefa(body) {
-  const novaTarefa={
-    titulo:body.titulo,
-    descricao:body.descricao,
-    prioridade:body.prioridade,
-    concluida:body.concluida,
+// Filtros aceitos: ?concluida=true|false, ?prioridade=baixa|media|alta e ?busca=texto.
+export function listarTarefas(filtros = {}) {
+  const { concluida, prioridade, busca } = filtros;
+
+  if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
+    const erro = new Error("O filtro concluida deve ser true ou false");
+    erro.status = 400;
+    throw erro;
   }
-  return tarefaRepository.criar(novaTarefa);
+
+  const prioridades = ["baixa", "media", "alta"];
+  if (prioridade !== undefined && !prioridades.includes(prioridade)) {
+    const erro = new Error("O filtro prioridade deve ser baixa, media ou alta");
+    erro.status = 400;
+    throw erro;
+  }
+
+  if (busca !== undefined && typeof busca !== "string") {
+    const erro = new Error("O filtro busca deve ser um texto");
+    erro.status = 400;
+    throw erro;
+  }
+
+  // Busca no banco pelo primeiro filtro que veio...
+  let tarefas;
+  if (busca !== undefined) {
+    tarefas = tarefaRepository.buscarPorTitulo(busca);
+  } else if (prioridade !== undefined) {
+    tarefas = tarefaRepository.listarPorPrioridade(prioridade);
+  } else if (concluida !== undefined) {
+    tarefas = tarefaRepository.listarPorConclusao(concluida === "true");
+  } else {
+    tarefas = tarefaRepository.listar();
+  }
+
+  // ...e aplica os outros filtros, se vieram juntos.
+  if (prioridade !== undefined) {
+    tarefas = tarefas.filter((tarefa) => tarefa.prioridade === prioridade);
+  }
+  if (concluida !== undefined) {
+    tarefas = tarefas.filter((tarefa) => tarefa.concluida === (concluida === "true"));
+  }
+
+  return tarefas;
+}
+
+// O model valida os dados antes de salvar no banco.
+export function cadastrarTarefa(body) {
+  const tarefa = new Tarefa(body);
+
+  return tarefaRepository.criar(tarefa);
+}
+
+// Busca uma tarefa pelo id. Id inválido é 400, tarefa que não existe é 404.
+export function buscarTarefaPorId(id) {
+  const numero = Number(id);
+
+  if (!Number.isInteger(numero) || numero <= 0) {
+    const erro = new Error("O id deve ser um número inteiro positivo");
+    erro.status = 400;
+    throw erro;
+  }
+
+  const tarefa = tarefaRepository.buscarPorId(numero);
+
+  if (!tarefa) {
+    const erro = new Error("Tarefa não encontrada");
+    erro.status = 404;
+    throw erro;
+  }
+
+  return tarefa;
+}
+
+// Atualiza só os campos enviados. O resto continua como está no banco.
+export function atualizarTarefa(id, body) {
+  const tarefaAtual = buscarTarefaPorId(id);
+  const dados = { ...tarefaAtual };
+
+  if (body.titulo !== undefined) dados.titulo = body.titulo;
+  if (body.descricao !== undefined) dados.descricao = body.descricao;
+  if (body.prioridade !== undefined) dados.prioridade = body.prioridade;
+  if (body.concluida !== undefined) dados.concluida = body.concluida;
+
+  // Passa pelo model de novo para validar a tarefa com os dados novos.
+  const tarefa = new Tarefa(dados);
+
+  return tarefaRepository.atualizar(tarefaAtual.id, tarefa);
+}
+
+// Remove a tarefa e devolve os dados que foram removidos.
+export function removerTarefa(id) {
+  const tarefa = buscarTarefaPorId(id);
+
+  tarefaRepository.remover(tarefa.id);
+
+  return tarefa;
+}
+
+// Marca a tarefa como concluída. Se já estava concluída, só retorna ela de novo.
+export function concluirTarefa(id) {
+  const tarefa = buscarTarefaPorId(id);
+
+  return tarefaRepository.atualizar(tarefa.id, { concluida: true });
 }
