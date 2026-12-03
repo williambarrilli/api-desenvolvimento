@@ -39,14 +39,12 @@ app.get("/tarefas/:id", async (request, response) => {
 
   return response.status(200).json(tarefa);
 });
+//isso aí em cima ta fazendo o trabalho da controller pq eu sou burro (as vezes)
 
-app.patch("/tarefas/:id", async (request, response) => {
-  const id = Number(request.params.id);
+//atualizar tarefa parcialmente
 
-  const tarefaAtualizada = await tarefaController.atualizarTarefa(id, request.body);
+app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 
-  return response.status(200).json(tarefaAtualizada);
-});
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

@@ -47,22 +47,25 @@ export async function criarTarefa(request, response) {
   }
 }
 
-export async function obterTarefaPorId(id) {
+export async function obterTarefaPorId(request, response) {
   try {
-    const tarefa = await tarefaLogic.obterTarefaPorId(id);
-    return tarefa;
+    const tarefa = await tarefaLogic.obterTarefaPorId(request.params.id);
+    return response.status(200).json(tarefa);
   } catch (error) {
     console.error(`Erro ao obter tarefa por ID: ${error.message}`);
     throw error;
   }
 }
 
-export async function atualizarTarefa(id, body) {
+export async function atualizarTarefa(request, response) {
   try {
-    const tarefaAtualizada = await tarefaLogic.atualizarTarefa(id, body);
-    return tarefaAtualizada;
+    const tarefaAtualizada = await tarefaLogic.atualizarTarefa(request.params.id, request.body);
+    if (!tarefaAtualizada) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefaAtualizada);
   } catch (error) {
-    console.error(`Erro ao atualizar tarefa: ${error.message}`);
-    throw error;
+    return response.status(400).json({ mensagem: error.message });
   }
 }

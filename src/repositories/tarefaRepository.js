@@ -49,34 +49,7 @@ export function criar(tarefa) {
   return buscarPorId(Number(resultado.lastInsertRowid));
 }
 
-// Atualiza uma tarefa e retorna o registro atualizado ou null se ela não existir.
-export function atualizar(id, tarefa) {
-  const tarefaAtual = buscarPorId(id);
 
-  if (!tarefaAtual) return null;
-
-  // O SQL é fixo: cada ? recebe um valor na mesma ordem dos campos.
-  // A leitura anterior mantém compatibilidade com atualizações parciais.
-  const dados = { ...tarefaAtual, ...tarefa };
-
-  //teste
-  db.prepare(
-    `
-    UPDATE tarefas
-    SET titulo = ?, descricao = ?, prioridade = ?, concluida = ?, usuarioId = ?
-    WHERE id = ?
-  `,
-  ).run(
-    dados.titulo,
-    dados.descricao ?? null,
-    dados.prioridade ?? null,
-    dados.concluida ? 1 : 0,
-    dados.usuarioId ?? null,
-    id,
-  );
-
-  return buscarPorId(id);
-}
 
 // Remove uma tarefa e informa se alguma linha foi removida.
 export function remover(id) {
@@ -84,3 +57,17 @@ export function remover(id) {
 
   return resultado.changes > 0;
 }
+
+export function atualizar(id, tarefa) {
+  const tarefas = listar();
+  const tarefaExistente = tarefas.find((t) => t.id === id);
+
+  if (!tarefaExistente) {
+    return null;
+  }
+
+    tarefaExistente.titulo = tarefa.titulo ?? tarefaExistente.titulo;
+    tarefaExistente.descricao = tarefa.descricao ?? tarefaExistente.descricao;
+    tarefaExistente.prioridade = tarefa.prioridade ?? tarefaExistente.prioridade;
+    tarefaExistente.concluida = tarefa.concluida ?? tarefaExistente.concluida;
+  }

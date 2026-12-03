@@ -24,11 +24,15 @@ export function obterTarefaPorId(id) {
 }
 
 export function atualizarTarefa(id, body) {
+  const tarefaExistente = tarefaRepository.buscarPorId(id);
+
+  if (!tarefaExistente) {
+    throw new Error("Tarefa não encontrada");
+  }
+
   const tarefaAtualizada = {
-    titulo: body.titulo,
-    descricao: body.descricao,
-    prioridade: body.prioridade,
-    concluida: body.concluida,
+    ...tarefaExistente,
+    ...body,
   };
   return tarefaRepository.atualizar(id, tarefaAtualizada);
 }
