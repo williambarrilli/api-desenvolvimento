@@ -1,6 +1,7 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import * as tarefaController from "./controllers/tarefaController.js";
+import * as usuarioController from "./controllers/usuarioController.js";
 
 const app = express();
 const PORTA = Number(process.env.PORT || 3000);
@@ -35,6 +36,8 @@ app.get("/tarefas/:id", tarefaController.buscarTarefaPorId);
 app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
 app.delete("/tarefas/:id", tarefaController.removerTarefa);
 app.patch("/tarefas/:id/concluir", tarefaController.concluirTarefa);
+
+app.get("/usuarios/:id", usuarioController.buscarUsuarioPorId);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

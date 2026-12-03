@@ -74,6 +74,9 @@ O arquivo `data/tarefa.json` guarda o array de tarefas. O
 então as tarefas que já existiam são preservadas. Para voltar aos dados
 iniciais, use `git restore data/tarefa.json`.
 
+Os usuários ficam em `data/usuarios.json`, no mesmo esquema, lidos e gravados
+pelo `usuarioRepository`.
+
 ## Endpoints de exemplo
 
 ### `GET /`
@@ -208,6 +211,18 @@ curl -X PATCH http://localhost:3000/tarefas/1/concluir
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `GET /usuarios/:id`
+
+Busca um usuário pelo id:
+
+```bash
+curl http://localhost:3000/usuarios/1
+```
+
+- `200`: retorna o usuário (`id`, `nome` e `email`).
+- `400`: o id não é um número inteiro positivo.
+- `404`: não existe usuário com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -226,6 +241,9 @@ npm run exemplo
 - `src/database/conexao.js`: abre o banco e executa `data/banco.sql`.
 - `src/repositories/tarefaRepository.js`: lê e grava `data/tarefa.json`.
 - `data/tarefa.json`: tarefas salvas.
+- `src/controllers/usuarioController.js`, `src/logic/usuarioLogic.js` e
+  `src/repositories/usuarioRepository.js`: mesmas camadas, para usuários.
+- `data/usuarios.json`: usuários salvos.
 - `src/exemplo-repository.js`: demonstra o repository no terminal.
 - `data/banco.sql`: define tabelas e dados iniciais.
 
