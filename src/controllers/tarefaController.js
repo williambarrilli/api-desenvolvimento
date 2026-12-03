@@ -4,6 +4,10 @@ export function buscarTarefaPorId(request, response) {
   return responderTarefa(response, () => tarefaLogic.buscarTarefaPorId(request.params.id));
 }
 
+export function removerTarefa(request, response) {
+  return responderTarefa(response, () => tarefaLogic.removerTarefa(request.params.id));
+}
+
 export function atualizarTarefa(request, response) {
   return responderTarefa(response, () =>
     tarefaLogic.atualizarTarefa(request.params.id, request.body ?? {}),

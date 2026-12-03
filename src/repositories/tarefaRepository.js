@@ -77,7 +77,10 @@ export function atualizar(id, { titulo, descricao, prioridade, concluida }) {
 
 // Remove uma tarefa e informa se alguma linha foi removida.
 export function remover(id) {
-  const resultado = db.prepare("DELETE FROM tarefas WHERE id = ?").run(id);
+  return removerPorId(id) !== null;
+}
 
-  return resultado.changes > 0;
+export function removerPorId(id) {
+  const tarefa = db.prepare("DELETE FROM tarefas WHERE id = ? RETURNING *").get(id);
+  return mapearTarefa(tarefa);
 }

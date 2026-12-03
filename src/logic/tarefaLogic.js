@@ -14,6 +14,10 @@ export function buscarTarefaPorId(id) {
   return tarefaRepository.buscarPorId(validarId(id));
 }
 
+export function removerTarefa(id) {
+  return tarefaRepository.removerPorId(validarId(id));
+}
+
 export function atualizarTarefa(id, { titulo, descricao, prioridade, concluida }) {
   const numeroId = validarId(id);
   if (titulo !== undefined && (typeof titulo !== "string" || !titulo.trim())) {
