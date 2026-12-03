@@ -39,6 +39,44 @@ class TarefaController {
     return next(erro);
   }
 }
+constructor(logic) {
+  this.logic = logic;
+  this.listar = this.listar.bind(this);
+  this.remover = this.remover.bind(this);
+  this.concluir = this.concluir.bind(this);
+}
+
+listar(req, res) {
+  try {
+    return res.status(200).json(this.logic.listar(req.query.concluida));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+
+remover(req, res) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ erro: 'ID inválido' });
+    }
+    return res.status(200).json(this.logic.remover(id));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
+
+concluir(req, res) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ erro: 'ID inválido' });
+    }
+    return res.status(200).json(this.logic.concluir(id));
+  } catch (erro) {
+    return res.status(erro.status || 500).json({ erro: erro.message });
+  }
+}
 }
 
 module.exports = TarefaController;

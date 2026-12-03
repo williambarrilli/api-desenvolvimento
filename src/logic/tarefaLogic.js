@@ -16,5 +16,44 @@ export function cadastrarTarefa(body) {
     prioridade:body.prioridade,
     concluida:body.concluida,
   }
+
+  class NaoEncontradoError extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.status = 404;
+  }
+}
+
+class ValorInvalidoError extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.status = 400;
+  }
+  listar(concluida) {
+  if (concluida === undefined) {
+    return this.repository.listar();
+  }
+  if (concluida !== 'true' && concluida !== 'false') {
+    throw new ValorInvalidoError('O parâmetro concluida deve ser true ou false');
+  }
+  return this.repository.listar().filter(
+    (t) => t.concluida === (concluida === 'true')
+  );
+}
+
+// US-2731
+remover(id) {
+  const removida = this.repository.remover(id);
+  if (!removida) throw new NaoEncontradoError(`Tarefa ${id} não encontrada`);
+  return removida;
+}
+
+// US-2732
+concluir(id) {
+  const tarefa = this.repository.concluir(id);
+  if (!tarefa) throw new NaoEncontradoError(`Tarefa ${id} não encontrada`);
+  return tarefa;
+}
+}
   return tarefaRepository.criar(novaTarefa);
 }
