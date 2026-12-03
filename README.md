@@ -85,6 +85,11 @@ O campo `concluida` é um booleano. Se não houver tarefas, retorna `[]`.
 curl http://localhost:3000/tarefas
 ```
 
+### `GET /tarefas/:id`
+
+Retorna HTTP 200 com a tarefa encontrada. Um ID inválido retorna HTTP 400 e
+uma tarefa inexistente retorna HTTP 404.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e
@@ -107,7 +112,6 @@ npm run exemplo
 
 ## Sugestões de atividades
 
-- Criar `GET /tarefas/:id` para buscar uma tarefa.
 - Criar `POST /tarefas` para cadastrar uma tarefa.
 - Criar `PATCH /tarefas/:id` para atualizar uma tarefa.
 - Criar `DELETE /tarefas/:id` para remover uma tarefa.
