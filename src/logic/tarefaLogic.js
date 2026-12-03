@@ -48,6 +48,10 @@ export function listarTarefas(concluida, prioridade, busca) {
   });
 }
 
+export function obterResumoTarefas() {
+  return tarefaRepository.resumir();
+}
+
 export function atualizarTarefa(id, dados) {
   if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
     throw new ErroValidacao("O corpo da requisição deve ser um objeto");

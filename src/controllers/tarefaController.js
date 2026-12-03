@@ -38,6 +38,20 @@ export async function listarTarefas(request, response) {
   }
 }
 
+export async function obterResumoTarefas(request, response) {
+  try {
+    const resumo = await tarefaLogic.obterResumoTarefas();
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    console.error(`Erro ao obter resumo das tarefas: ${error.message}`);
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
+
 export async function buscarTarefaPorId(request, response) {
   const id = Number(request.params.id);
 

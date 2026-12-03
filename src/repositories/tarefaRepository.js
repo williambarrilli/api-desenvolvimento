@@ -26,6 +26,23 @@ export function listar({ concluida, prioridade, busca } = {}) {
   );
 }
 
+export function resumir() {
+  const tarefas = lerTarefas();
+  const concluidas = tarefas.filter((tarefa) => tarefa.concluida).length;
+  const porPrioridade = {
+    baixa: tarefas.filter((tarefa) => tarefa.prioridade === "baixa").length,
+    media: tarefas.filter((tarefa) => tarefa.prioridade === "media").length,
+    alta: tarefas.filter((tarefa) => tarefa.prioridade === "alta").length,
+  };
+
+  return {
+    total: tarefas.length,
+    concluidas,
+    pendentes: tarefas.length - concluidas,
+    porPrioridade,
+  };
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   return lerTarefas().find((tarefa) => tarefa.id === Number(id)) ?? null;
