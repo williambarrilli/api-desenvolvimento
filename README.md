@@ -113,6 +113,11 @@ retorna HTTP 404.
 Remove uma tarefa e retorna HTTP 200 com o registro removido. Um ID inválido
 retorna HTTP 400 e uma tarefa inexistente retorna HTTP 404.
 
+### `GET /usuarios/:id`
+
+Busca um usuário em `data/usuarios.json`. Retorna HTTP 200 com o registro,
+HTTP 400 para ID inválido e HTTP 404 para usuário inexistente.
+
 ### `GET /`
 
 Retorna a tarefa persistida no arquivo `data/tarefa.json`:
