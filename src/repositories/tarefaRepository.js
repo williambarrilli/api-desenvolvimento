@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const caminho = new URL('../../data/tarefas.json',import.meta.url);
+const caminho = new URL('../../data/tarefa.json',import.meta.url);
 export const listar=()=>JSON.parse(fs.readFileSync(caminho,'utf8'));
 const salvar=dados=>fs.writeFileSync(caminho,JSON.stringify(dados,null,2));
 export const buscarPorId=id=>listar().find(x=>x.id===id)||null;
