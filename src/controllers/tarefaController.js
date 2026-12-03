@@ -81,3 +81,17 @@ export async function concluirTarefa(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function obterResumo(request, response) {
+  try {
+    const resumo = await tarefaLogic.obterResumo();
+
+    return response.status(200).json(resumo);
+  } catch (error) {
+    console.error(`Erro ao obter resumo: ${error.message}`);
+
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
