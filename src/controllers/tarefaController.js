@@ -89,6 +89,33 @@ export async function atualizarTarefa(request, response) {
   }
 }
 
+export async function removerTarefa(request, response) {
+  const id = Number(request.params.id);
+
+  if (!/^\d+$/.test(request.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+    return response.status(400).json({
+      mensagem: "O id deve ser um número inteiro positivo",
+    });
+  }
+
+  try {
+    const tarefa = await tarefaLogic.removerTarefa(id);
+
+    if (!tarefa) {
+      return response.status(404).json({
+        mensagem: "Tarefa não encontrada",
+      });
+    }
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    console.error(`Erro ao remover tarefa: ${error.message}`);
+    return response.status(500).json({
+      mensagem: "Erro interno do servidor",
+    });
+  }
+}
+
 export async function cadastrarTarefa(request, response) {
   try {
     const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});

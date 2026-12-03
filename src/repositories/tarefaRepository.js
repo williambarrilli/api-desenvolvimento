@@ -61,13 +61,15 @@ export function atualizar(id, tarefa) {
   return tarefas[indice];
 }
 
-// Remove uma tarefa e informa se ela existia.
+// Remove uma tarefa e retorna os dados removidos ou null se não existir.
 export function remover(id) {
   const tarefas = lerTarefas();
-  const restantes = tarefas.filter((tarefa) => tarefa.id !== Number(id));
+  const indice = tarefas.findIndex((tarefa) => tarefa.id === Number(id));
 
-  if (restantes.length === tarefas.length) return false;
+  if (indice === -1) return null;
 
+  const [removida] = tarefas.splice(indice, 1);
+  const restantes = tarefas;
   salvarTarefas(restantes);
-  return true;
+  return removida;
 }

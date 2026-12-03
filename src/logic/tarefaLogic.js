@@ -58,6 +58,10 @@ export function atualizarTarefa(id, dados) {
   return tarefaRepository.atualizar(id, tarefa);
 }
 
+export function removerTarefa(id) {
+  return tarefaRepository.remover(id);
+}
+
 export function cadastrarTarefa(body) {
   const novaTarefa={
     titulo:body.titulo,
