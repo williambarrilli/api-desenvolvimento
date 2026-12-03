@@ -138,6 +138,19 @@ curl -X DELETE http://localhost:3000/tarefas/3
 - `400`: id inválido.
 - `404`: não existe tarefa com esse id.
 
+### `PATCH /tarefas/:id/concluir`
+
+Marca a tarefa como concluída (`concluida: true`). Pode chamar mais de uma
+vez: a tarefa continua concluída e nenhum registro novo é criado.
+
+```bash
+curl -X PATCH http://localhost:3000/tarefas/1/concluir
+```
+
+- `200`: retorna a tarefa concluída.
+- `400`: id inválido.
+- `404`: não existe tarefa com esse id.
+
 ## Exemplo direto do repository
 
 O comando abaixo mostra `listar`, `criar`, `buscarPorId`, `atualizar` e

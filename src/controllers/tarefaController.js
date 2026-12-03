@@ -67,3 +67,13 @@ export async function removerTarefa(request, response) {
     return response.status(error.status ?? 400).json({ mensagem: error.message });
   }
 }
+
+export async function concluirTarefa(request, response) {
+  try {
+    const tarefa = await tarefaLogic.concluirTarefa(request.params.id);
+
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ mensagem: error.message });
+  }
+}

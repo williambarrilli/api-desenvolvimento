@@ -63,3 +63,10 @@ export function removerTarefa(id) {
 
   return tarefa;
 }
+
+// Marca a tarefa como concluída. Se já estava concluída, só retorna ela de novo.
+export function concluirTarefa(id) {
+  const tarefa = buscarTarefaPorId(id);
+
+  return tarefaRepository.atualizar(tarefa.id, { concluida: true });
+}
