@@ -7,9 +7,9 @@ export async function obterTarefa() {
 }
 
 // A logic coordena a consulta; só o repository mexe no arquivo.
-// Filtros aceitos: ?concluida=true|false e ?prioridade=baixa|media|alta.
+// Filtros aceitos: ?concluida=true|false, ?prioridade=baixa|media|alta e ?busca=texto.
 export async function listarTarefas(filtros = {}) {
-  const { concluida, prioridade } = filtros;
+  const { concluida, prioridade, busca } = filtros;
 
   if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
     const erro = new Error("O filtro concluida deve ser true ou false");
@@ -24,6 +24,12 @@ export async function listarTarefas(filtros = {}) {
     throw erro;
   }
 
+  if (busca !== undefined && typeof busca !== "string") {
+    const erro = new Error("O filtro busca deve ser um texto");
+    erro.status = 400;
+    throw erro;
+  }
+
   let tarefas = await tarefaRepository.listar();
 
   if (concluida !== undefined) {
@@ -32,6 +38,12 @@ export async function listarTarefas(filtros = {}) {
 
   if (prioridade !== undefined) {
     tarefas = tarefas.filter((tarefa) => tarefa.prioridade === prioridade);
+  }
+
+  // Busca o texto em qualquer parte do título, sem ligar pra maiúsculas.
+  if (busca !== undefined) {
+    const texto = busca.toLowerCase();
+    tarefas = tarefas.filter((tarefa) => tarefa.titulo.toLowerCase().includes(texto));
   }
 
   return tarefas;
