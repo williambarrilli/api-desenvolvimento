@@ -1,10 +1,15 @@
 import path from "node:path";
 import { enfileirarGravacao, lerArquivo, salvarArquivo } from "./arquivoJson.js";
+import * as usuarioRepository from "./usuarioRepository.js";
 
 const caminhoArquivo = path.join(process.cwd(), "data", "tarefa.json");
 
 export function criar(tarefa) {
   return enfileirarGravacao(async () => {
+    if (tarefa.usuarioId !== undefined && !await usuarioRepository.buscarPorId(tarefa.usuarioId)) {
+      return undefined;
+    }
+
     const tarefas = await ler();
     const tituloNormalizado = tarefa.titulo.trim().toLowerCase();
     if (tarefas.some((item) => item.titulo.trim().toLowerCase() === tituloNormalizado)) {

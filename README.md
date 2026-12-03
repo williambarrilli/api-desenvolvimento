@@ -88,8 +88,9 @@ e um ID válido sem tarefa correspondente retorna HTTP 404.
 Cria uma tarefa em `data/tarefa.json` e retorna HTTP 201 com o registro e seu
 ID. Envie `titulo` como texto obrigatório. A descrição padrão é vazia, a
 prioridade padrão é `media` e a tarefa começa com `concluida: false`.
-As prioridades disponíveis são `baixa`, `media` e `alta`. Dados inválidos
-retornam HTTP 400.
+As prioridades disponíveis são `baixa`, `media` e `alta`. Envie também
+`usuarioId` como inteiro positivo. Dados inválidos retornam HTTP 400 e um
+usuário inexistente retorna HTTP 404. O vínculo é salvo e retornado na resposta.
 
 Se já houver uma tarefa com o mesmo título, ignorando espaços nas extremidades
 e diferenças entre maiúsculas e minúsculas, o cadastro retorna HTTP 409.

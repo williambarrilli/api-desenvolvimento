@@ -41,13 +41,21 @@ function validarCampos({ descricao, prioridade, concluida }) {
   }
 }
 
-export async function cadastrarTarefa({ titulo, descricao = "", prioridade = "media" }) {
+export async function cadastrarTarefa({ titulo, descricao = "", prioridade = "media", usuarioId }) {
   const tituloValidado = validarTitulo(titulo);
   validarCampos({ descricao, prioridade });
+  if (!Number.isSafeInteger(usuarioId) || usuarioId < 1) {
+    throw new DadosTarefaInvalidos("O campo usuarioId deve ser um inteiro positivo");
+  }
 
   const tarefa = await tarefaRepository.criar({
-    titulo: tituloValidado, descricao, prioridade, concluida: false,
+    titulo: tituloValidado, descricao, prioridade, concluida: false, usuarioId,
   });
+  if (tarefa === undefined) {
+    const erro = new DadosTarefaInvalidos("Usuário não encontrado");
+    erro.status = 404;
+    throw erro;
+  }
   if (tarefa === null) {
     const erro = new DadosTarefaInvalidos("Já existe uma tarefa com esse título");
     erro.status = 409;
