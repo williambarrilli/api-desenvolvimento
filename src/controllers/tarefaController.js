@@ -1,41 +1,46 @@
-const logic = require('../logic/tarefaLogic');
+import * as logic from "../logic/tarefaLogic.js";
 
-function responder(res, status, corpo) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(corpo));
+function tratarErro(res, erro) {
+  if (erro instanceof logic.ErroValidacao) {
+    return res.status(400).json({ erro: erro.message });
+  }
+  if (erro instanceof logic.ErroNaoEncontrado) {
+    return res.status(404).json({ erro: erro.message });
+  }
+  return res.status(500).json({ erro: "Erro interno" });
 }
 
-function criar(req, res) {
-  let texto = '';
-  req.on('data', (parte) => (texto += parte));
-  req.on('end', () => {
-    try {
-      const dados = JSON.parse(texto);
-      const tarefa = logic.criarTarefa(dados);
-      responder(res, 201, tarefa);
-    } catch (erro) {
-      if (erro instanceof SyntaxError || erro instanceof logic.ErroValidacao) {
-        return responder(res, 400, { erro: erro.message })
-      }
-      responder(res, 500, { erro: 'Erro interno' });
-    }
-  });
-}
-
-function buscarPorId(req, res, id) {
+export function listarTarefas(req, res) {
   try {
-    const tarefa = logic.buscarTarefaPorId(id);
-    return responder(res, 200, tarefa);
+    return res.status(200).json(logic.listarTarefas());
   } catch (erro) {
-    if (erro instanceof logic.ErroValidacao) {
-      return responder(res, 400, { erro: erro.message });
-    }
-    if (erro instanceof logic.ErroNaoEncontrado) {
-      return responder(res, 404, { erro: erro.message });
-    }
-    return responder(res, 500, { erro: 'Erro interno' });
+    return tratarErro(res, erro);
   }
 }
 
+export function criar(req, res) {
+  try {
+    const tarefa = logic.criarTarefa(req.body);
+    return res.status(201).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+}
 
-module.exports = { criar, buscarPorId };
+export function buscarPorId(req, res) {
+  try {
+    const tarefa = logic.buscarTarefaPorId(req.params.id);
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+}
+
+export function atualizar(req, res) {
+  try {
+    const tarefa = logic.atualizarTarefa(req.params.id, req.body);
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+}
