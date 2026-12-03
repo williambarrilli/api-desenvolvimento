@@ -14,5 +14,9 @@ function criarTarefa({ titulo, descricao, prioridade, concluida } = {}) {
 
   return repository.criar(tarefa);
 }
+function listarTarefas() {
+  return repository.listar();
+}
 
+module.exports = { criarTarefa, listarTarefas };
 module.exports = { criarTarefa };
