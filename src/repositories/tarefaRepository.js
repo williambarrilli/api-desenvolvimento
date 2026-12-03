@@ -2,8 +2,6 @@
 // As outras camadas trabalham apenas com objetos JavaScript.
 import db from "../database/conexao.js";
 
-db.function("minusculas", { deterministic: true }, texto => texto.toLowerCase());
-
 // O SQLite guarda booleanos como 0 e 1.
 // A API devolve esses valores como false e true.
 function mapearTarefa(linha) {
@@ -22,43 +20,6 @@ export function listar() {
   return tarefas.map(mapearTarefa);
 }
 
-// Filtra por conclusão usando um parâmetro SQLite (0 ou 1).
-export function listarPorConclusao(concluida) {
-  const tarefas = db
-    .prepare("SELECT * FROM tarefas WHERE concluida = ? ORDER BY id")
-    .all(concluida ? 1 : 0);
-
-  return tarefas.map(mapearTarefa);
-}
-
-// Filtra por prioridade sem interpolar valores no SQL.
-export function listarPorPrioridade(prioridade) {
-  return db.prepare("SELECT * FROM tarefas WHERE prioridade = ? ORDER BY id")
-    .all(prioridade).map(mapearTarefa);
-}
-
-// Permite combinar os dois filtros existentes.
-export function listarPorConclusaoEPrioridade(concluida, prioridade) {
-  return db.prepare("SELECT * FROM tarefas WHERE concluida = ? AND prioridade = ? ORDER BY id")
-    .all(concluida ? 1 : 0, prioridade).map(mapearTarefa);
-}
-
-// Busca literal parcial, inclusive para letras acentuadas, sem alterar os dados.
-export function pesquisarPorTitulo(busca, concluida, prioridade) {
-  return db.prepare(`
-    SELECT * FROM tarefas
-    WHERE instr(minusculas(titulo), minusculas(?)) > 0
-      AND (? IS NULL OR concluida = ?)
-      AND (? IS NULL OR prioridade = ?)
-    ORDER BY id
-  `).all(
-    busca,
-    concluida === undefined ? null : Number(concluida),
-    concluida === undefined ? null : Number(concluida),
-    prioridade ?? null, prioridade ?? null,
-  ).map(mapearTarefa);
-}
-
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
@@ -73,8 +34,8 @@ export function criar(tarefa) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -82,6 +43,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
