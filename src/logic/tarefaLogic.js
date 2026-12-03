@@ -7,10 +7,8 @@ export function buscarTarefa(id){const t=r.buscarPorId(idValido(id));if(!t)falha
 export const obterTarefa=()=>r.buscarPorId(1);
 export function buscarUsuario(id){const usuario=u.buscarPorId(idValido(id));if(!usuario)falha(404,'Usuário não encontrado');return usuario;}
 export function listarTarefas(q={}){let lista=r.listar();if(q.concluida!==undefined){if(!['true','false'].includes(q.concluida))falha(400,'Conclusão inválida');lista=lista.filter(t=>t.concluida===(q.concluida==='true'));}if(q.prioridade!==undefined){if(!['baixa','media','alta'].includes(q.prioridade))falha(400,'Prioridade inválida');lista=lista.filter(t=>t.prioridade===q.prioridade);}if(q.busca!==undefined){if(typeof q.busca!=='string')falha(400,'Busca inválida');lista=lista.filter(t=>t.titulo.toLowerCase().includes(q.busca.toLowerCase()));}if(q.usuarioId!==undefined){const id=idValido(q.usuarioId);lista=lista.filter(t=>t.usuarioId===id);}return lista;}
-const normalizar=s=>s.trim().toLowerCase();
 function model(dados){try{return new Tarefa(dados);}catch(e){falha(400,e.message);}}
-function duplicada(t,id){return r.listar().some(x=>x.id!==id&&normalizar(x.titulo)===normalizar(t.titulo));}
-export function cadastrarTarefa(body){const t=model(body);if(false && duplicada(t))falha(409,'Título duplicado');if(false){t.usuarioId=buscarUsuario(body.usuarioId).id;}else if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}return r.criar(t);}
+export function cadastrarTarefa(body){const t=model(body);if(body.usuarioId!=null){t.usuarioId=buscarUsuario(body.usuarioId).id;}return r.criar(t);}
 export function atualizarTarefa(id,body){const atual=buscarTarefa(id);const campos={};for(const k of ['titulo','descricao','prioridade','concluida'])if(Object.hasOwn(body,k))campos[k]=body[k];const t=model({...atual,...campos}); return r.atualizar(atual.id,t);}
 export function removerTarefa(id){const t=buscarTarefa(id);r.remover(t.id);return t;}
 export const concluirTarefa=id=>atualizarTarefa(id,{concluida:true});
