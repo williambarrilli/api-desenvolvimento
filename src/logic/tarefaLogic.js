@@ -87,6 +87,20 @@ export function cadastrarTarefa(body) {
       erro.status = 404;
       throw erro;
     }
+
+    // Cada usuário pode ter no máximo 3 tarefas abertas.
+    // Tarefa que já nasce concluída não entra na conta.
+    if (!tarefa.concluida) {
+      const abertas = tarefaRepository
+        .listarPorUsuario(body.usuarioId)
+        .filter((tarefaDoUsuario) => !tarefaDoUsuario.concluida);
+
+      if (abertas.length >= 3) {
+        const erro = new Error("O usuário já tem 3 tarefas abertas");
+        erro.status = 409;
+        throw erro;
+      }
+    }
   }
 
   // Não deixa cadastrar duas tarefas com o mesmo título (ignora espaços e maiúsculas).

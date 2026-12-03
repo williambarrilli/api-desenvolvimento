@@ -174,6 +174,9 @@ curl -X POST http://localhost:3000/tarefas \
   `descricao` que não é texto ou com mais de 200 caracteres, ou `usuarioId`
   que não é um número inteiro positivo.
 - `404`: não existe usuário com esse `usuarioId`.
+- `409`: o usuário já tem 3 tarefas abertas (`concluida: false`). Tarefas
+  concluídas não contam, então criar uma tarefa já concluída continua
+  permitido. Tarefas sem `usuarioId` não entram nessa regra.
 - `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
   do começo e do fim e não diferencia maiúsculas de minúsculas.
 
