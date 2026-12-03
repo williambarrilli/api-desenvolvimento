@@ -5,7 +5,7 @@ import * as tarefaController from "./controllers/tarefaController.js";
 const app = express();
 const PORTA = Number(process.env.PORT || 3000);
 
-// Permite que o SimuladorRequest.html seja aberto fora deste projeto.
+// Permite que o SimuladorRequest.html seja aberto fora deste projeto
 app.use((request, response, next) => {
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader(
