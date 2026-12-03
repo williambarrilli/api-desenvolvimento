@@ -152,9 +152,10 @@ curl http://localhost:3000/tarefas/1
 
 ### `POST /tarefas`
 
-Cadastra uma tarefa nova para um usuário. `titulo` e `usuarioId` são
-obrigatórios; `descricao`, `prioridade` (`baixa`, `media` ou `alta`) e
-`concluida` (`true` ou `false`) são opcionais. O `id` é gerado pelo banco.
+Cadastra uma tarefa nova. Só o `titulo` é obrigatório; `descricao`,
+`prioridade` (`baixa`, `media` ou `alta`), `concluida` (`true` ou `false`) e
+`usuarioId` são opcionais. Se vier `usuarioId`, o usuário precisa existir. O
+`id` é gerado pelo banco.
 
 A `descricao` tem os espaços das pontas removidos e pode ter no máximo 200
 caracteres. Se não for enviada, ou vier vazia/só com espaços, fica `null`.
@@ -167,8 +168,8 @@ curl -X POST http://localhost:3000/tarefas \
 
 - `201`: tarefa criada, retorna a tarefa com o `id` e o `usuarioId`.
 - `400`: título vazio, prioridade inválida, `concluida` que não é booleano,
-  `descricao` que não é texto ou com mais de 200 caracteres, `usuarioId`
-  faltando ou que não é um número inteiro positivo.
+  `descricao` que não é texto ou com mais de 200 caracteres, ou `usuarioId`
+  que não é um número inteiro positivo.
 - `404`: não existe usuário com esse `usuarioId`.
 - `409`: já existe uma tarefa com esse título. A comparação ignora os espaços
   do começo e do fim e não diferencia maiúsculas de minúsculas.
