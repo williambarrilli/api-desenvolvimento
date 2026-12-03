@@ -20,6 +20,44 @@ export function listar() {
   return tarefas.map(mapearTarefa);
 }
 
+// Retorna só as tarefas concluídas (true) ou só as pendentes (false).
+export function listarPorConclusao(concluida) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE concluida = ? ORDER BY id")
+    .all(concluida ? 1 : 0);
+
+  return tarefas.map(mapearTarefa);
+}
+
+// Retorna só as tarefas com a prioridade informada.
+export function listarPorPrioridade(prioridade) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE prioridade = ? ORDER BY id")
+    .all(prioridade);
+
+  return tarefas.map(mapearTarefa);
+}
+
+// Busca tarefas com o texto em qualquer parte do título, sem diferenciar
+// maiúsculas de minúsculas. Os % ficam no valor, o SQL continua fixo.
+export function buscarPorTitulo(texto) {
+  const tarefas = db
+    .prepare("SELECT * FROM tarefas WHERE LOWER(titulo) LIKE ? ORDER BY id")
+    .all(`%${texto.toLowerCase()}%`);
+
+  return tarefas.map(mapearTarefa);
+}
+
+// Procura uma tarefa com o mesmo título, sem contar os espaços das pontas
+// e sem diferenciar maiúsculas de minúsculas. Retorna null se não achar.
+export function buscarPorTituloIgual(titulo) {
+  const tarefa = db
+    .prepare("SELECT * FROM tarefas WHERE LOWER(TRIM(titulo)) = ?")
+    .get(titulo.trim().toLowerCase());
+
+  return mapearTarefa(tarefa);
+}
+
 // Retorna uma tarefa pelo id ou null quando ela não existe.
 export function buscarPorId(id) {
   // O ? mantém o valor separado do SQL e evita montar a consulta com strings.
@@ -34,8 +72,8 @@ export function criar(tarefa) {
     .prepare(
       `
       INSERT INTO tarefas
-        (titulo, descricao, prioridade, concluida)
-      VALUES (?, ?, ?, ?)
+        (titulo, descricao, prioridade, concluida, usuarioId)
+      VALUES (?, ?, ?, ?, ?)
     `,
     )
     .run(
@@ -43,6 +81,7 @@ export function criar(tarefa) {
       tarefa.descricao ?? null,
       tarefa.prioridade ?? null,
       tarefa.concluida ? 1 : 0,
+      tarefa.usuarioId ?? null,
     );
 
   return buscarPorId(Number(resultado.lastInsertRowid));
