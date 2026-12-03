@@ -133,6 +133,15 @@ export function atualizarTarefa(id, body) {
   // Passa pelo model de novo para validar a tarefa com os dados novos.
   const tarefa = new Tarefa(dados);
 
+  // O título novo não pode ser igual ao de outra tarefa.
+  // Se a tarefa encontrada for ela mesma, não é repetição.
+  const tarefaComMesmoTitulo = tarefaRepository.buscarPorTituloIgual(tarefa.titulo);
+  if (tarefaComMesmoTitulo && tarefaComMesmoTitulo.id !== tarefaAtual.id) {
+    const erro = new Error("Já existe outra tarefa com esse título");
+    erro.status = 409;
+    throw erro;
+  }
+
   return tarefaRepository.atualizar(tarefaAtual.id, tarefa);
 }
 

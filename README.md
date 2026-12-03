@@ -191,6 +191,8 @@ curl -X PATCH http://localhost:3000/tarefas/1 \
 - `200`: retorna a tarefa atualizada.
 - `400`: id inválido ou algum campo com tipo/valor errado.
 - `404`: não existe tarefa com esse id.
+- `409`: o título novo já é de outra tarefa (ignora espaços das pontas e
+  maiúsculas). Manter o próprio título não conta como repetição.
 
 ### `DELETE /tarefas/:id`
 
