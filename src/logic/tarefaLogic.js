@@ -50,3 +50,9 @@ export function listarUsuarios() {
   return usuarioRepository.listarUsuarios();
 }
 
+import { validarId } from './validacoes.js';
+
+export function filtrarTarefa({ usuarioId } = {}) {
+  const idFiltro = usuarioId === undefined ? null : validarId(usuarioId, 'usuarioId');
+  return tarefaRepository.listar({ usuarioId: idFiltro });
+}

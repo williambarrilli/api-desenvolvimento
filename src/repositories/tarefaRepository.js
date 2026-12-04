@@ -163,3 +163,22 @@ export function contarPorUsuario(usuarioId) {
 
   return { total, concluidas, pendentes: total - concluidas };
 }
+
+function paraContrato(linha) {
+  if (!linha) return null;
+  const { usuario_id, ...resto } = linha;
+  return { ...resto, concluida: Boolean(linha.concluida), usuarioId: usuario_id };
+}
+
+export function filtrarTaPorUsuario({ usuarioId = null } = {}) {
+  // Uma única consulta fixa: com NULL o filtro é ignorado, sem montar SQL dinamicamente.
+  return db
+    .prepare(
+      `SELECT id, titulo, descricao, prioridade, concluida, usuario_id
+       FROM tarefas
+       WHERE (? IS NULL OR usuario_id = ?)
+       ORDER BY id`
+    )
+    .all(usuarioId, usuarioId)
+    .map(paraContrato);
+}
