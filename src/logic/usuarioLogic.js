@@ -21,3 +21,24 @@ export function cadastrarUsuario(body) {
 export function listarUsuarios() {
   return usuarioRepository.listar();
 }
+
+function criarErro(status, mensagem) {
+  const erro = new Error(mensagem);
+  erro.status = status;
+  return erro;
+}
+
+export function buscarUsuarioPorId(idParam) {
+  // Valida a string original: Number('1e0') ou Number('') passariam como números.
+  if (!idParam || !Number.isSafeInteger(Number(idParam)) || Number(idParam) < 1) {
+    throw criarErro(400, 'ID inválido');
+  }
+
+  const usuario = usuarioRepository.buscarPorId(Number(idParam));
+
+  if (!usuario) {
+    throw criarErro('Usuário não encontrado');
+  }
+
+  return usuario;
+}

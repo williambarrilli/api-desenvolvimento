@@ -22,3 +22,12 @@ export function listarUsuarios() {
     .all()
     .map((linha) => ({ id: linha.id, nome: linha.nome, email: linha.email }));
 }
+
+export function buscarPorId(id) {
+  const linha = db
+    .prepare('SELECT id, nome, email FROM usuarios WHERE id = ?')
+    .get(id); // undefined se não existe
+
+  if (!linha) return null;
+  return { id: linha.id, nome: linha.nome, email: linha.email };
+}
