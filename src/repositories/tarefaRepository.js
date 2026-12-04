@@ -147,3 +147,19 @@ export function obterResumo() {
     porPrioridade: { baixa: linha.baixa, media: linha.media, alta: linha.alta },
   };
 }
+
+export function contarPorUsuario(usuarioId) {
+  const linha = db
+    .prepare(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(concluida), 0) AS concluidas
+       FROM tarefas
+       WHERE usuario_id = ?`
+    )
+    .get(usuarioId);
+
+  const total = Number(linha.total);
+  const concluidas = Number(linha.concluidas);
+
+  return { total, concluidas, pendentes: total - concluidas };
+}

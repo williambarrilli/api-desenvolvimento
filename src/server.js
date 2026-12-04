@@ -36,6 +36,7 @@ app.post("/usuarios", usuarioController.cadastrarUsuario);
 app.get('/usuarios', usuarioController.listar);
 app.get('/usuarios/:id', usuarioController.buscarPorId);
 app.post('/usuarios', usuarioController.criar);
+app.get('/usuarios/:id/resumo', usuarioController.resumo);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

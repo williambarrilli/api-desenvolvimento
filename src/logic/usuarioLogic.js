@@ -1,4 +1,5 @@
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as tarefaRepository from "../repositories/tarefaRepository.js";
 
 function erroValidacao(mensagem) {
   return Object.assign(new Error(mensagem), { status: 400 });
@@ -28,20 +29,7 @@ function criarErro(status, mensagem) {
   return erro;
 }
 
-export function buscarUsuarioPorId(idParam) {
-  // Valida a string original: Number('1e0') ou Number('') passariam como números.
-  if (!idParam || !Number.isSafeInteger(Number(idParam)) || Number(idParam) < 1) {
-    throw criarErro(400, 'ID inválido');
-  }
 
-  const usuario = usuarioRepository.buscarPorId(Number(idParam));
-
-  if (!usuario) {
-    throw criarErro('Usuário não encontrado');
-  }
-
-  return usuario;
-}
 
 export function criarUsuario(dados) {
   const nome = typeof dados?.nome === 'string' ? dados.nome.trim() : '';
@@ -64,4 +52,30 @@ export function criarUsuario(dados) {
     }
     throw erro;
   }
+}
+
+function validarId(idParam) {
+  if (!/^\d+$/.test(idParam) || !Number.isSafeInteger(Number(idParam)) || Number(idParam) < 1) {
+    throw criarErro(400, 'ID inválido');
+  }
+  return Number(idParam);
+}
+
+export function buscarUsuarioPorId(idParam) {
+  const usuario = usuarioRepository.buscarPorId(validarId(idParam));
+  if (!usuario) {
+    throw criarErro(404, 'Usuário não encontrado');
+  }
+  return usuario;
+}
+
+export function resumoDoUsuario(idParam) {
+  const id = validarId(idParam);
+
+  const usuario = usuarioRepository.buscarPorId(id);
+  if (!usuario) {
+    throw criarErro(404, 'Usuário não encontrado');
+  }
+
+  return { usuario, ...tarefaRepository.contarPorUsuario(id) };
 }

@@ -55,3 +55,15 @@ export function criar(req, res) {
     return res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 }
+
+export function resumo(req, res) {
+  try {
+    const resultado = usuarioLogic.resumoDoUsuario(req.params.id);
+    return res.status(200).json(resultado);
+  } catch (erro) {
+    if (erro.status === 400 || erro.status === 404) {
+      return res.status(erro.status).json({ erro: erro.message });
+    }
+    return res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
+}
