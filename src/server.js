@@ -28,6 +28,25 @@ app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
 app.get("/tarefas", tarefaController.listarTarefas);
+app.post("/tarefas", tarefaController.criarTarefa);
+app.get("/tarefas/:id", async (request, response) => {
+  const id = Number(request.params.id);
+  const tarefa = await tarefaController.obterTarefaPorId(id);
+
+  if (!tarefa) {
+    return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+  }
+
+  return response.status(200).json(tarefa);
+});
+//isso aí em cima ta fazendo o trabalho da controller pq eu sou burro (as vezes)
+
+//atualizar tarefa parcialmente
+
+app.patch("/tarefas/:id", tarefaController.atualizarTarefa);
+//nao entendi esse aqui infelizmente
+app.delete('/tarefas/:id', tarefaController.remover);
+app.patch('/tarefas/:id/concluir', tarefaController.concluir);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

@@ -29,9 +29,9 @@ export async function listarTarefas(request, response) {
   }
 }
 
-export async function cadastrarTarefa(request, response) {
+export async function criarTarefa(request, response) {
   try {
-    const novaTarefa = await tarefaLogic.cadastrarTarefa(request.body ?? {});
+    const novaTarefa = await tarefaLogic.criarTarefa(request.body ?? {});
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
@@ -44,5 +44,53 @@ export async function cadastrarTarefa(request, response) {
     return response.status(500).json({
       mensagem: "Erro interno do servidor",
     });
+  }
+}
+
+export async function obterTarefaPorId(request, response) {
+  try {
+    const tarefa = await tarefaLogic.obterTarefaPorId(request.params.id);
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    console.error(`Erro ao obter tarefa por ID: ${error.message}`);
+    throw error;
+  }
+}
+
+export async function atualizarTarefa(request, response) {
+  try {
+    const tarefaAtualizada = await tarefaLogic.atualizarTarefa(request.params.id, request.body);
+    if (!tarefaAtualizada) {
+      return response.status(404).json({ mensagem: "Tarefa não encontrada" });
+    }
+
+    return response.status(200).json(tarefaAtualizada);
+  } catch (error) {
+    return response.status(400).json({ mensagem: error.message });
+  }
+}
+
+
+  export function remover(request, response) {
+  try {
+    const tarefa = tarefaLogic.removerTarefa(Number(request.params.id));
+    return response.status(200).json(tarefa);
+  } catch (error) {
+    if (error.status === 404) {
+      return response.status(404).json({ mensagem: error.message });
+    }
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+
+export async function concluir(req, res) {
+   try {
+    const tarefa = tarefaLogic.concluirTarefa(Number(req.params.id));
+    return res.status(200).json(tarefa);
+  } catch (erro) {
+    if (erro.status === 404) {
+      return res.status(404).json({ erro: erro.message });
+    }
+    return res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 }
