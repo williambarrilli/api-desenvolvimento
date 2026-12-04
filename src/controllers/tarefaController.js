@@ -17,7 +17,26 @@ export async function obterTarefa(request, response) {
 
 export async function listarTarefas(request, response) {
   try {
-    const tarefas = await tarefaLogic.listarTarefas();
+    const { concluida, prioridade, busca } = request.query;
+
+    if (concluida !== undefined && concluida !== "true" && concluida !== "false") {
+      return response.status(400).json({
+        mensagem: "O parâmetro concluida deve ser true ou false",
+      });
+    }
+
+    if (prioridade !== undefined && !["baixa", "media", "alta"].includes(prioridade)) {
+      return response.status(400).json({
+        mensagem: "O parâmetro prioridade deve ser baixa, media ou alta",
+      });
+    }
+
+    if (busca !== undefined && typeof busca !== "string") {
+      return response.status(400).json({ mensagem: "O parâmetro busca deve ser um texto" });
+    }
+
+    const filtro = concluida === undefined ? undefined : concluida === "true";
+    const tarefas = await tarefaLogic.listarTarefas(filtro, prioridade, busca);
 
     return response.status(200).json(tarefas);
   } catch (error) {
@@ -35,6 +54,9 @@ export async function cadastrarTarefa(request, response) {
 
     return response.status(201).json(novaTarefa);
   } catch (error) {
+    if (error.status === 409) {
+      return response.status(409).json({ mensagem: error.message });
+    }
     if (error) {
       return response.status(400).json({ mensagem: error.message });
     }
@@ -46,3 +68,14 @@ export async function cadastrarTarefa(request, response) {
     });
   }
 }
+
+export async function obterResumo(request, response) {
+  try {
+    const resumo = await tarefaLogic.obterResumo();
+    return response.status(200).json(resumo);
+  } catch (error) {
+    console.error(`Erro ao consultar resumo: ${error.message}`);
+    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+}
+ 
