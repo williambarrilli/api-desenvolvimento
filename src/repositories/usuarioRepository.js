@@ -12,3 +12,12 @@ export function buscarPorEmail(email) {
 export function listar() {
   return db.prepare("SELECT id, nome, email FROM usuarios ORDER BY id").all();
 }
+
+export function listarUsuarios() {
+  // Colunas explícitas (sem SELECT *): só sai o que faz parte do cadastro.
+  // Se a tabela ganhar colunas novas no futuro, elas não vazam para a API.
+  return db
+    .prepare('SELECT id, nome, email FROM usuarios ORDER BY id')
+    .all()
+    .map((linha) => ({ id: linha.id, nome: linha.nome, email: linha.email }));
+}

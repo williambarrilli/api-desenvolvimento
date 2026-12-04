@@ -22,3 +22,12 @@ export async function listarUsuarios(request, response) {
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }
+
+export function listar(req, res) {
+  try {
+    const usuarios = usuarioLogic.listarUsuarios();
+    return res.status(200).json(usuarios);
+  } catch (error)  {
+    return res.status(500).json(error)({ error: 'Erro interno do servidor' });
+  }
+}

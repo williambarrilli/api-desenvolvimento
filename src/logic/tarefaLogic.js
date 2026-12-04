@@ -1,4 +1,5 @@
 import * as tarefaRepository from "../repositories/tarefaRepository.js";
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 
 // Mantém a rota inicial GET / retornando a primeira tarefa do banco.
 export function obterTarefa() {
@@ -43,4 +44,8 @@ export function cadastrarTarefa(body) {
 
 export function obterResumo() {
   return tarefaRepository.obterResumo();
+}
+
+export function listarUsuarios() {
+  return usuarioRepository.listarUsuarios();
 }
