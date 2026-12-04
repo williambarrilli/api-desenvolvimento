@@ -1,6 +1,7 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import * as tarefaController from "./controllers/tarefaController.js";
+import * as usuarioController from "./controllers/usuarioController.js";
 
 const app = express();
 const PORTA = Number(process.env.PORT || 3000);
@@ -10,7 +11,7 @@ app.use((request, response, next) => {
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader(
     "Access-Control-Allow-Methods",
-    "GET,OPTIONS",
+    "GET,POST,OPTIONS",
   );
   response.setHeader(
     "Access-Control-Allow-Headers",
@@ -27,7 +28,14 @@ app.use((request, response, next) => {
 app.use(express.json());
 
 app.get("/", tarefaController.obterTarefa);
+app.get("/tarefas/resumo", tarefaController.obterResumo);
 app.get("/tarefas", tarefaController.listarTarefas);
+app.post("/tarefas", tarefaController.cadastrarTarefa);
+app.get("/usuarios", usuarioController.listarUsuarios);
+app.post("/usuarios", usuarioController.cadastrarUsuario);
+app.get('/usuarios', usuarioController.listar);
+app.get('/usuarios/:id', usuarioController.buscarPorId);
+app.post('/usuarios', usuarioController.criar);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {
