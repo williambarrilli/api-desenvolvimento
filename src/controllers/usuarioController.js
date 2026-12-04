@@ -43,3 +43,15 @@ export function buscarPorId(req, res) {
     return res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 }
+
+export function criar(req, res) {
+  try {
+    const usuario = usuarioLogic.criarUsuario(req.body);
+    return res.status(201).json(usuario);
+  } catch (erro) {
+    if ([400, 409].includes(erro.status)) {
+      return res.status(erro.status).json({ erro: erro.message });
+    }
+    return res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
+}

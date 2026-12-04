@@ -49,3 +49,4 @@ export function obterResumo() {
 export function listarUsuarios() {
   return usuarioRepository.listarUsuarios();
 }
+

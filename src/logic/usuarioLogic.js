@@ -42,3 +42,26 @@ export function buscarUsuarioPorId(idParam) {
 
   return usuario;
 }
+
+export function criarUsuario(dados) {
+  const nome = typeof dados?.nome === 'string' ? dados.nome.trim() : '';
+  const email = typeof dados?.email === 'string' ? dados.email.trim() : '';
+
+  if (!nome) {
+    throw criarErro(400, 'Nome é obrigatório');
+  }
+  
+  if (usuarioRepository.buscarPorEmail(email)) {
+    throw criarErro(409, 'E-mail já cadastrado');
+  }
+
+  try {
+    return usuarioRepository.criar({ nome, email });
+  } catch (erro) {
+    // Rede de segurança: a constraint UNIQUE do banco também barra duplicados.
+    if (String(erro.message).includes('UNIQUE constraint failed')) {
+      throw criarErro(409, 'E-mail já cadastrado');
+    }
+    throw erro;
+  }
+}
