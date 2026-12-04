@@ -11,7 +11,7 @@ export async function cadastrarUsuario(request, response) {
     console.error(`Erro ao cadastrar usuário: ${error.message}`);
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
-}
+} 
 
 export async function listarUsuarios(request, response) {
   try {

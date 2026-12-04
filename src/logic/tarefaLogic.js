@@ -18,7 +18,7 @@ export function listarTarefas(concluida, prioridade, busca) {
     }
     return tarefaRepository.listarPorPrioridade(prioridade);
   }
-
+ 
   if (concluida === undefined) return tarefaRepository.listar();
 
   return tarefaRepository.listarPorConclusao(concluida);

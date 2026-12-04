@@ -78,3 +78,4 @@ export async function obterResumo(request, response) {
     return response.status(500).json({ mensagem: "Erro interno do servidor" });
   }
 }
+ 
