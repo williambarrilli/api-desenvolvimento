@@ -50,12 +50,13 @@ export function removerTarefa(id) {
 }
 
 export function concluirTarefa(id) {
-  const tarefaExistente = tarefaRepository.buscarPorId(id);
+ const tarefa = Number.isInteger(id) ? tarefaRepository.concluir(id) : null;
 
-  if (!tarefaExistente) {
-    throw new Error("Tarefa não encontrada");
-  } 
+  if (!tarefa) {
+    const erro = new Error('Tarefa não encontrada');
+    erro.status = 404;
+    throw erro;
+  }
 
-  tarefaExistente.concluida = true;
-  return tarefaRepository.concluirTarefa(id, tarefaExistente);
+  return tarefa;
 }

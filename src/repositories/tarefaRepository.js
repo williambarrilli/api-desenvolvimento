@@ -83,3 +83,24 @@ export function atualizar(id, tarefa) {
   return tarefaExistente;
 }
 
+
+
+function paraContrato(linha) {
+  if (!linha) return null;
+  return { ...linha, concluida: Boolean(linha.concluida) };
+}
+
+export function concluir(id) {
+
+  const linha = db
+    .prepare(
+      `UPDATE tarefas
+       SET concluida = 1
+       WHERE id = ?
+       RETURNING id, titulo, descricao, prioridade, concluida`
+    )
+    .get(id); // undefined se a tarefa não existe
+
+  return paraContrato(linha);
+}
+
